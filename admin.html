@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eee3">
+  <title>La Heista '27 — Show Admin</title>
+  <meta name="description" content="Simple admin editor for the La Heista '27 auction game.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314110d'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%23f04b23'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='28' font-weight='900' text-anchor='middle' fill='%2314110d'%3ELH%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/game.css">
+  <link rel="stylesheet" href="assets/admin.css">
+  <script>
+    try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
+  </script>
+</head>
+<body class="admin-body">
+  <div class="admin-app">
+    <header class="admin-header">
+      <div class="admin-header-main">
+        <div class="admin-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <div class="admin-title">Show admin</div>
+            <div class="admin-sub" id="adminEventLine">La Heista '27</div>
+          </div>
+        </div>
+        <div class="save-state" id="saveState" role="status" aria-live="polite">All changes saved</div>
+      </div>
+      <p class="admin-intro">Change anything below. It saves by itself and updates the projector and scoreboard.</p>
+    </header>
+
+    <nav class="admin-index" aria-label="Jump to a section">
+      <div class="admin-index-label">What do you want to change?</div>
+      <div class="admin-index-links">
+        <a href="#admin-now">Show now</a>
+        <a href="#admin-event">Event details</a>
+        <a href="#admin-rules">Rules</a>
+        <a href="#admin-resources">Resources</a>
+        <a href="#admin-teams">Teams</a>
+        <a href="#admin-rounds">Rounds</a>
+        <a href="#admin-boxes">Mystery boxes</a>
+        <a href="#admin-scoring">Scoring</a>
+        <a href="#admin-backup">Backup</a>
+      </div>
+    </nav>
+
+    <main class="admin-main" id="adminMain"></main>
+
+    <footer class="admin-footer">
+      <span>Everything saves by itself.</span>
+      <span id="adminClock">--:--</span>
+    </footer>
+  </div>
+
+  <div class="admin-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/seed.js"></script>
+  <script src="assets/admin-views.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

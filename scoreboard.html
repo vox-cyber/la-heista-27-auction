@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece7db">
+  <title>La Heista '27 — Scoreboard</title>
+  <meta name="description" content="La Heista '27 live auction scoreboard.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314110d'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%23f04b23'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='28' font-weight='900' text-anchor='middle' fill='%2314110d'%3ELH%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/game.css">
+  <link rel="stylesheet" href="assets/scoreboard.css">
+  <script>
+    try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
+  </script>
+</head>
+<body class="score-body">
+  <div class="score-column">
+    <header class="score-head">
+      <div class="score-top">
+        <div class="score-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span id="sbFest">LA HEISTA '27</span>
+        </div>
+        <div class="live-pill" id="sbPill"><span class="live-dot"></span><span id="sbPillText">LIVE</span></div>
+      </div>
+      <div class="score-eventmeta">
+        <span id="sbDate">25 JAN 2027</span>
+        <span id="sbVenue">THRISSUR · KERALA</span>
+      </div>
+      <div class="score-phase">
+        <p class="kicker"><span class="kicker-line"></span><span id="sbPhaseKicker">LIVE STANDINGS</span></p>
+        <h1 class="score-title" id="sbTitle">Scoreboard</h1>
+        <p class="score-sub" id="sbSub">Six teams · updated live</p>
+      </div>
+    </header>
+
+    <div class="score-winner" id="sbWinner" hidden></div>
+    <main class="score-list" id="sbList" aria-live="polite"></main>
+
+    <footer class="score-foot">
+      <span id="sbFoot">LA HEISTA '27 · LIVE SCOREBOARD</span>
+      <span id="sbClock">--:--</span>
+    </footer>
+  </div>
+
+  <script src="assets/seed.js"></script>
+  <script src="assets/scoreboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece7db">
+  <title>La Heista '27 — Auction Game</title>
+  <meta name="description" content="La Heista '27 live auction game — projector screen.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314110d'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%23f04b23'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='28' font-weight='900' text-anchor='middle' fill='%2314110d'%3ELH%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/game.css">
+  <script>
+    try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
+  </script>
+</head>
+<body class="stage-body">
+  <div class="app" id="app" data-scene="standby">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="meta" id="metaDate">25 JAN 2027</span>
+        <span class="meta meta-dim" id="metaVenue">THRISSUR · KERALA</span>
+      </div>
+      <div class="topbar-center" id="metaStrap">MANAGEMENT FEST / AUCTION GAME</div>
+      <div class="topbar-right">
+        <span class="clock" id="clock">--:--</span>
+      </div>
+    </header>
+
+    <main class="stage-main">
+
+      <!-- STANDBY -->
+      <section class="scene scene-standby is-active" id="scene-standby">
+        <div class="hero">
+          <p class="kicker"><span class="kicker-line"></span><span id="heroKicker">MANAGEMENT FEST / ASSET AUCTION</span></p>
+          <h1 class="hero-title"><span id="heroFest">LA HEISTA</span> <span class="hero-edition" id="heroEdition">'27</span></h1>
+          <p class="hero-auction" id="heroAuction">ASSET AUCTION</p>
+          <p class="hero-sub" id="heroTagline">SIX TEAMS. THREE ROUNDS. ONE FINAL REVEAL.</p>
+          <p class="hero-note" id="heroNote">The show starts soon.</p>
+        </div>
+        <aside class="hero-aside">
+          <div class="hero-index">01</div>
+          <div class="hero-facts" id="heroFacts"></div>
+        </aside>
+      </section>
+
+      <!-- RULES -->
+      <section class="scene" id="scene-rules" hidden>
+        <div class="scene-head">
+          <div>
+            <p class="kicker"><span class="kicker-line"></span><span id="rulesKicker">BEFORE THE FIRST BID</span></p>
+            <h2 class="scene-title" id="rulesTitle">Rules of the room</h2>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <div class="panel">
+            <div class="panel-head"><h3 id="rulesResourceHeading">The resources</h3><span id="rulesPriceLabel">Starting price</span></div>
+            <div class="resource-table" id="rulesResourceTable"></div>
+            <div class="rules-note" id="rulesNotes"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3 id="rulesHowHeading">How the room runs</h3><span id="rulesRoundCount">6 rounds</span></div>
+            <ol class="rules-list" id="rulesList"></ol>
+            <div class="panel-head" style="margin-top:18px"><h3 id="rulesScheduleHeading">Round schedule</h3><span id="rulesTimerLabel">Timer</span></div>
+            <div class="schedule" id="rulesSchedule"></div>
+          </div>
+        </div>
+        <div class="scene-foot single">
+          <div class="foot-center" id="rulesFootNote"></div>
+        </div>
+      </section>
+
+      <!-- ROUND: intro / live / reveal / summary -->
+      <section class="scene" id="scene-round" hidden>
+        <div class="round-top">
+          <div class="round-id">
+            <div class="round-num" id="roundNum">01</div>
+            <div class="round-of" id="roundOf">ROUND 01 OF 06</div>
+          </div>
+          <div class="round-heading">
+            <p class="kicker"><span class="kicker-line"></span><span id="roundKicker">THE OPENING BID</span></p>
+            <h2 class="scene-title" id="roundTitle">Buy Round</h2>
+            <p class="round-desc" id="roundDesc"></p>
+          </div>
+          <div class="round-timer-wrap">
+            <div class="timer-label" id="timerLabel">ROUND TIMER</div>
+            <div class="timer" id="timerDisplay">10:00</div>
+            <div class="timer-status" id="timerStatus">READY</div>
+          </div>
+        </div>
+
+        <div class="round-progress" id="roundProgress"></div>
+
+        <div class="round-body" id="roundBody"></div>
+
+        <div class="scene-foot single">
+          <div class="foot-center" id="roundFootNote"></div>
+        </div>
+      </section>
+
+      <!-- MYSTERY -->
+      <section class="scene" id="scene-mystery" hidden>
+        <div class="scene-head">
+          <div>
+            <p class="kicker"><span class="kicker-line"></span><span>THE FINAL TWIST</span></p>
+            <h2 class="scene-title">Mystery boxes</h2>
+            <p class="round-desc">One sealed box per team. Six different outcomes. Open them to set the final board.</p>
+          </div>
+          <div class="mystery-status" id="mysteryStatus">0 of 6 opened</div>
+        </div>
+        <div class="box-grid" id="boxGrid"></div>
+        <div class="scene-foot single">
+          <div class="foot-center" id="mysteryFootNote">Box effects apply to the establishment value.</div>
+        </div>
+      </section>
+
+      <!-- FINAL -->
+      <section class="scene" id="scene-final" hidden>
+        <div class="scene-head final-head">
+          <div>
+            <p class="kicker"><span class="kicker-line"></span><span>THE ROOM SETTLES</span></p>
+            <h2 class="scene-title">Final standings</h2>
+          </div>
+          <div class="live-pill"><span class="live-dot"></span>FINAL</div>
+        </div>
+        <div class="podium" id="podium"></div>
+        <div class="final-table-wrap">
+          <div class="final-table" id="finalTable"></div>
+        </div>
+        <div class="winner-banner" id="winnerBanner"></div>
+        <div class="scene-foot single">
+          <div class="foot-center" id="finalFoot"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bottombar">
+      <span id="footLeft">LIVE ASSET LEDGER</span>
+      <span class="foot-center-text" id="footCenter">LA HEISTA '27</span>
+      <span id="footRight">PROJECTOR VIEW · UPDATES LIVE</span>
+    </footer>
+  </div>
+
+  <script src="assets/seed.js"></script>
+  <script src="assets/stage.js"></script>
+</body>
+</html>
