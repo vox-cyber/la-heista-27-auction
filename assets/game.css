@@ -115,7 +115,22 @@ strong { font-weight: 600; }
 .panel-head span { font-family: var(--mono); font-size: clamp(12px, 0.82vw, 15px); font-weight: 600; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
 
 /* rules */
-.rules-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(16px, 1.3vw, 24px); align-items: stretch; flex: 1; min-height: 0; }
+.rules-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.16fr) minmax(0, 0.76fr); gap: clamp(12px, 1.1vw, 20px); align-items: stretch; flex: 1; min-height: 0; }
+.rules-grid .panel { padding: clamp(12px, 1.05vw, 20px); display: flex; flex-direction: column; min-height: 0; }
+.rules-grid .panel-head { padding-bottom: clamp(6px, 0.7vh, 10px); margin-bottom: 2px; gap: 10px; }
+.rules-grid .panel-head h3 { font-size: clamp(12px, 0.84vw, 16px); letter-spacing: 0.1em; }
+.rules-grid .panel-head span { font-size: clamp(10.5px, 0.72vw, 13px); }
+.rules-grid .res-row { grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px; padding: clamp(4px, 0.55vh, 7px) 0; font-size: clamp(14.5px, 1.08vw, 19px); }
+.rules-grid .res-n { font-size: clamp(10.5px, 0.72vw, 13px); }
+.rules-grid .res-price { font-size: clamp(14px, 1.02vw, 18px); }
+.rules-grid .rules-note { margin-top: 10px; padding-top: 10px; gap: 5px; }
+.rules-grid .rules-note p { font-size: clamp(12.5px, 0.88vw, 15px); line-height: 1.38; }
+.rules-grid .rules-list li { grid-template-columns: 26px minmax(0,1fr); gap: 8px; padding: clamp(4.5px, 0.62vh, 9px) 0; font-size: clamp(14.5px, 1.04vw, 20px); line-height: 1.38; }
+.rules-grid .rule-n { font-size: clamp(10.5px, 0.72vw, 13px); }
+.rules-grid .sched-row { grid-template-columns: 26px minmax(0,1fr) auto; gap: 8px; padding: clamp(6px, 0.72vh, 10px) 0; font-size: clamp(14px, 1.02vw, 19px); }
+.rules-grid .sched-type { display: none; }
+.rules-grid .sched-n { font-size: clamp(10.5px, 0.72vw, 13px); }
+.rules-grid .sched-time { font-size: clamp(13.5px, 0.96vw, 18px); }
 .resource-table { display: grid; gap: 0; }
 .res-row { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 14px; align-items: baseline; padding: clamp(7px, 0.75vh, 11px) 0; border-bottom: 1px solid var(--line); font-size: clamp(17px, 1.3vw, 25px); }
 .res-row:last-child { border-bottom: none; }
@@ -286,6 +301,14 @@ strong { font-weight: 600; }
 #footRight { text-align: right; }
 
 /* print */
+/* Short projector screens: keep the round introduction on one screen */
+@media (max-height: 820px) {
+  .phase-card { padding: clamp(18px, 1.8vw, 30px); }
+  .phase-card .big { font-size: clamp(36px, 4vw, 64px); margin-bottom: 12px; }
+  .phase-card p { font-size: clamp(16px, 1.3vw, 24px); line-height: 1.42; }
+  .phase-card .phase-meta { margin-top: 14px; padding-top: 12px; }
+}
+
 @media print {
   body { background: #fff; color: #000; }
   .topbar-right, .scene-foot, .bottombar, .title-actions, .scene-actions { display: none !important; }

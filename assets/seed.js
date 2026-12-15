@@ -56,12 +56,15 @@ window.LH = (() => {
       bidding: "Bidding: the listed price is the starting point. The winning team pays the final accepted bid.",
       howHeading: "How the room runs",
       steps: [
-        "Each team starts with 1,000 points cash and one establishment worth 1,000 points. Every team's score starts at 1,000.",
-        "Buy up to four resources in total. You cannot spend more cash than you have.",
-        "The highest valid bid wins the resource and pays the final bid amount.",
-        "Swaps need both teams to agree. A swap may include cash, and the organiser records it.",
-        "Each round ends with two situations. A crisis lowers an establishment's value; a hike raises it. Only the affected establishment changes.",
-        "In Round 6, each team opens one mystery box. The final score is cash left + resource values + the change in asset value (asset value minus its 1,000 starting value)."
+        "Each round will have at least two events.",
+        "Events may include one Crisis and one Hike, two Crises, or two Hikes.",
+        "Only the team owning the affected establishment will receive the impact.",
+        "A Crisis decreases the asset value.",
+        "A Hike increases the asset value.",
+        "All changes must be calculated and recorded in the score sheet.",
+        "The updated asset value will be used for the next round.",
+        "In the Mystery Box Round, each team will receive one different mystery box.",
+        "Final score = cash left + resource values + asset change (current asset value minus its 1,000 starting value)."
       ],
       scheduleHeading: "Round schedule",
       scheduleTimerLabel: "Timer"
@@ -103,17 +106,17 @@ window.LH = (() => {
           { id:"s1-1", establishment:"Hospital", title:"Medical Supply Shortage", impact:-15, kind:"crisis", applied:false },
           { id:"s1-2", establishment:"Air Force", title:"New Defence Contract", impact:10, kind:"hike", applied:false }
         ]},
-      { id:"r2", number:2, type:"swap",  title:"Swap Round 1", kicker:"The trade",       description:"Exchange resources with another team. Both teams must agree.", minutes:8, status:"upcoming",
+      { id:"r2", number:2, type:"swap",  title:"Swap Round",   kicker:"The trade",       description:"Exchange resources with another team. Both teams must agree.", minutes:8, status:"upcoming",
         situations:[
           { id:"s2-1", establishment:"Police Station", title:"Security System Failure", impact:-15, kind:"crisis", applied:false },
           { id:"s2-2", establishment:"Hotel & Restaurant", title:"Tourism Development", impact:20, kind:"hike", applied:false }
         ]},
-      { id:"r3", number:3, type:"rebuy", title:"Re-Buy Round",kicker:"The squeeze",     description:"Purchase additional resources or fill missing requirements within remaining budget and limit.", minutes:10, status:"upcoming",
+      { id:"r3", number:3, type:"rebuy", title:"Re-Buy Round",kicker:"The squeeze",     description:"Purchase additional resources or fill missing requirements through bidding, within the remaining budget and purchase limit.", minutes:10, status:"upcoming",
         situations:[
           { id:"s3-1", establishment:"Garage", title:"Major Equipment Breakdown", impact:-20, kind:"crisis", applied:false },
           { id:"s3-2", establishment:"Hospital", title:"New Medical Technology", impact:15, kind:"hike", applied:false }
         ]},
-      { id:"r4", number:4, type:"swap",  title:"Swap Round 2", kicker:"The counter",     description:"Make another exchange. Teams may swap resources or agree on a resource-plus-cash deal.", minutes:8, status:"upcoming",
+      { id:"r4", number:4, type:"swap",  title:"Swap Round",   kicker:"The counter",     description:"Make another exchange. Teams may swap resources or agree on a resource-plus-cash deal.", minutes:8, status:"upcoming",
         situations:[
           { id:"s4-1", establishment:"Air Force", title:"International Defence Support", impact:15, kind:"hike", applied:false },
           { id:"s4-2", establishment:"Garage", title:"New Business Partnership", impact:10, kind:"hike", applied:false }
@@ -123,16 +126,16 @@ window.LH = (() => {
           { id:"s5-1", establishment:"Hotel & Restaurant", title:"Food Safety Issue", impact:-20, kind:"crisis", applied:false },
           { id:"s5-2", establishment:"Police Station", title:"Government Security Grant", impact:15, kind:"hike", applied:false }
         ]},
-      { id:"r6", number:6, type:"mystery",title:"Mystery Deal",kicker:"The final twist", description:"Each team receives one sealed mystery box and follows its outcome.", minutes:10, status:"upcoming",
+      { id:"r6", number:6, type:"mystery",title:"Mystery Box Challenge", kicker:"The final twist", description:"The final round brings an unexpected twist! Each of the six teams will receive one mystery box. Every box contains a different financial surprise that can change the final value of their assets. Teams must open their boxes to discover their fate.", minutes:10, status:"upcoming",
         situations:[]}
     ],
     boxes: [
-      { id:"A", title:"Lucky Bonus",        impact:25,  factor:null, kind:"hike",   note:"A special financial bonus." },
-      { id:"B", title:"Financial Crisis",   impact:-20, factor:null, kind:"crisis", note:"An unexpected financial loss." },
-      { id:"C", title:"Golden Opportunity", impact:30,  factor:null, kind:"hike",   note:"A golden business opportunity." },
-      { id:"D", title:"Emergency Repair",   impact:-15, factor:null, kind:"crisis", note:"Major repair expenses." },
-      { id:"E", title:"Double Asset Value", impact:0,   factor:2,    kind:"hike",   note:"Asset value doubles." },
-      { id:"F", title:"Asset Value Cut",    impact:0,   factor:0.5,  kind:"crisis", note:"Asset value cut in half." }
+      { id:"A", title:"Lucky Bonus",        impact:25,  factor:null, kind:"hike",   note:"Your establishment receives a special financial bonus." },
+      { id:"B", title:"Financial Crisis",   impact:-20, factor:null, kind:"crisis", note:"Your establishment faces an unexpected financial loss." },
+      { id:"C", title:"Golden Opportunity", impact:30,  factor:null, kind:"hike",   note:"Your establishment receives a golden business opportunity." },
+      { id:"D", title:"Emergency Repair",   impact:-15, factor:null, kind:"crisis", note:"An unexpected emergency requires major repair expenses." },
+      { id:"E", title:"Double Asset Value", impact:0,   factor:2,    kind:"hike",   note:"A special opportunity doubles the total value of your establishment." },
+      { id:"F", title:"Asset Value Cut",    impact:0,   factor:0.5,  kind:"crisis", note:"An unexpected financial disaster cuts your establishment's value in half." }
     ],
     boxAssignments: { "t-01":"A", "t-02":"C", "t-03":"B", "t-04":"E", "t-05":"D", "t-06":"F" },
     revealed: {},
@@ -143,6 +146,30 @@ window.LH = (() => {
   const LEGACY_DATE = /^25\s+jan\s+2027$/i;
   const LEGACY_STEP_1 = "Each team starts with 1,000 points cash and one establishment worth 1,000 points.";
   const LEGACY_STEP_6 = "In Round 6, each team opens one mystery box. The final score is asset value plus resource value plus cash left.";
+  /* Default rule lists from earlier builds; swapped for the official rules on load. */
+  const OLD_DEFAULT_STEPS_A = [
+    "Each team starts with 1,000 points cash and one establishment worth 1,000 points.",
+    "Buy up to four resources in total. You cannot spend more cash than you have.",
+    "The highest valid bid wins the resource and pays the final bid amount.",
+    "Swaps need both teams to agree. A swap may include cash, and the organiser records it.",
+    "Each round ends with two situations. A crisis lowers an establishment's value; a hike raises it. Only the affected establishment changes.",
+    "In Round 6, each team opens one mystery box. The final score is asset value plus resource value plus cash left."
+  ];
+  const OLD_DEFAULT_STEPS_B = [
+    "Each team starts with 1,000 points cash and one establishment worth 1,000 points. Every team's score starts at 1,000.",
+    "Buy up to four resources in total. You cannot spend more cash than you have.",
+    "The highest valid bid wins the resource and pays the final bid amount.",
+    "Swaps need both teams to agree. A swap may include cash, and the organiser records it.",
+    "Each round ends with two situations. A crisis lowers an establishment's value; a hike raises it. Only the affected establishment changes.",
+    "In Round 6, each team opens one mystery box. The final score is cash left + resource values + the change in asset value (asset value minus its 1,000 starting value)."
+  ];
+  const OLD_ROUND_DEFAULTS = {
+    1: { title: "Swap Round 1" },
+    2: { description: "Purchase additional resources or fill missing requirements within remaining budget and limit." },
+    3: { title: "Swap Round 2" },
+    5: { title: "Mystery Deal", description: "Each team receives one sealed mystery box and follows its outcome." }
+  };
+  const sameList = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
 
   function normalize(raw) {
     const s = raw && typeof raw === "object" ? clone(raw) : clone(seed);
@@ -162,10 +189,13 @@ window.LH = (() => {
     const rawSteps = Array.isArray(s.rules.steps) ? s.rules.steps : seedSteps;
     s.rules.steps = rawSteps.map((x, i) => str(x, seedSteps[i] || "")).slice(0, 12);
     s.rules.steps = s.rules.steps.map((x, i) => {
-      if (i === 0 && x === LEGACY_STEP_1) return seedSteps[0];
-      if (i === 5 && x === LEGACY_STEP_6) return seedSteps[5];
+      if (i === 0 && x === LEGACY_STEP_1) return OLD_DEFAULT_STEPS_B[0];
+      if (i === 5 && x === LEGACY_STEP_6) return OLD_DEFAULT_STEPS_B[5];
       return x;
     });
+    if (sameList(s.rules.steps, OLD_DEFAULT_STEPS_A) || sameList(s.rules.steps, OLD_DEFAULT_STEPS_B)) {
+      s.rules.steps = clone(seedSteps);
+    }
     s.settings = { ...seed.settings, ...(s.settings || {}) };
     s.settings.startingBudget = Math.max(0, int(s.settings.startingBudget, 1000));
     s.settings.startingAsset = Math.max(0, int(s.settings.startingAsset, 1000));
@@ -216,6 +246,11 @@ window.LH = (() => {
       round.title = str(round.title, "Round " + (i + 1));
       round.kicker = str(round.kicker, "");
       round.description = str(round.description, "");
+      const oldDefault = OLD_ROUND_DEFAULTS[i];
+      if (oldDefault) {
+        if (oldDefault.title && round.title === oldDefault.title) round.title = base.title;
+        if (oldDefault.description && round.description === oldDefault.description) round.description = base.description;
+      }
       round.minutes = Math.max(1, int(round.minutes, base.minutes || 10));
       round.status = ["upcoming","live","completed"].includes(round.status) ? round.status : "upcoming";
       round.situations = (Array.isArray(round.situations) ? round.situations : []).map((sit, j) => {
