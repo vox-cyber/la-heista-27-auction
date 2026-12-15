@@ -285,6 +285,7 @@ window.LHAdminViews = (() => {
   /* 5 — TEAMS */
   function renderTeamsSection(state) {
     return `${sectionOpen(5, "teams", "Teams", "Edit each team's establishment, asset value and cash. Tick a resource when the team wins or receives it. A tick means the team owns it.")}
+      <p class="field-help" style="margin:-4px 0 14px; font-size:16px;">Only want to type each team's money? <a href="money.html" style="color:var(--a-accent); font-weight:700;">Open the Team money dashboard &rarr;</a></p>
       <div class="item-list">
         ${state.teams.map((t, idx) => `
           <div class="item-card" data-team-card="${esc(t.id)}">

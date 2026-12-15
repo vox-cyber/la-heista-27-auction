@@ -2,11 +2,12 @@
 
 16 December 2026 · Thrissur, Kerala
 
-Three-page static live show app:
+Four-page static live show app:
 
 - `index.html` — projector stage (title with start button, rules, rounds, situations, mystery boxes and final standings)
 - `scoreboard.html` — vertical live scoreboard for a second screen
 - `admin.html` — simple auto-saving controller for the operator's phone or laptop
+- `money.html` — team money dashboard: enter only each team's cash / credits; saves by itself and updates the projector, scoreboard and Show Admin live
 
 ## Run locally
 
@@ -14,11 +15,11 @@ Three-page static live show app:
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8080/index.html`, `/scoreboard.html` and `/admin.html`.
+Then open `http://127.0.0.1:8080/index.html`, `/scoreboard.html`, `/admin.html` and `/money.html`.
 
 ## Live sync (phone admin → laptop projector)
 
-All three pages keep working through browser `localStorage` for tabs on the same
+All four pages keep working through browser `localStorage` for tabs on the same
 device, and also sync across devices through two free public relays, both used
 at the same time (either one working is enough):
 
@@ -53,6 +54,12 @@ control:
   `Show the situations`), and `Reset timer`. These four work while a round is in
   its introduction or live phase.
 - **Round** and **Screen on the projector** pickers jump straight to any round or screen.
+
+For entering only team money, open `money.html` (also linked as **Team money only**
+at the top of Show Admin). It shows one large box per team with the team's **Money
+left (credits)** — the same value as **Cash left** in Show Admin → Teams. Type a
+new number and it auto-saves and syncs live; the team's score and projector
+standings update automatically.
 
 ## Scoring
 
