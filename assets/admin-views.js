@@ -471,7 +471,7 @@ window.LHAdminViews = (() => {
 
       <div class="card" style="margin-top:14px;">
         <div class="item-title">Who gets which box</div>
-        <p class="field-help" style="margin:6px 0 8px;">Each team opens one box. You can change a box only before that team opens it.</p>
+        <p class="field-help" style="margin:6px 0 8px;">Each team opens one box. You can change a box only before that team opens it. Use Unassigned to leave a team without a box.</p>
         <div class="box-team-list">
           ${state.teams.map((t) => {
             const assigned = state.boxAssignments[t.id] || "";
@@ -485,13 +485,14 @@ window.LHAdminViews = (() => {
               <label class="field">
                 <span class="field-label">Box</span>
                 <select data-assignment-team="${esc(t.id)}">
+                  <option value="" ${assigned ? "" : "selected"}>Unassigned</option>
                   ${state.boxes.map((b) => `<option value="${esc(b.id)}" data-box-option="${esc(b.id)}" ${b.id === assigned ? "selected" : ""}>Box ${esc(b.id)} · ${esc(LH.boxLabel(b))} · ${esc(b.title)}</option>`).join("")}
                 </select>
               </label>
-              <div class="box-result">${rev ? `${money(rev.before)} → ${money(rev.after)}` : "Still sealed"}</div>
+              <div class="box-result">${rev ? `${money(rev.before)} → ${money(rev.after)}` : (assigned ? "Still sealed" : "No box assigned")}</div>
               ${rev
                 ? `<span class="tag ${box ? box.kind : "neutral"}">Opened ${box ? esc(LH.boxLabel(box)) : ""}</span>`
-                : `<button class="big-btn small" type="button" data-open-box="${esc(t.id)}">Open box</button>`}
+                : `<button class="big-btn small" type="button" data-open-box="${esc(t.id)}" ${assigned ? "" : "disabled"}>Open box</button>`}
             </div>`;
           }).join("")}
         </div>

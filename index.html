@@ -9,7 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314110d'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%23f04b23'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='28' font-weight='900' text-anchor='middle' fill='%2314110d'%3ELH%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/game.css?v=12">
+  <link rel="stylesheet" href="assets/game.css?v=13">
+  <link rel="stylesheet" href="assets/mystery.css?v=13">
   <script>
     try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
   </script>
@@ -110,18 +111,27 @@
       </section>
 
       <!-- MYSTERY -->
-      <section class="scene" id="scene-mystery" hidden>
-        <div class="scene-head">
-          <div>
-            <p class="kicker"><span class="kicker-line"></span><span>THE FINAL TWIST</span></p>
-            <h2 class="scene-title">Mystery boxes</h2>
-            <p class="round-desc">One sealed box per team. Six different outcomes. Open them to set the final board.</p>
+      <section class="scene scene-mystery" id="scene-mystery" hidden>
+        <div class="mv-shell is-booting" id="mysteryVault">
+          <header class="mv-head">
+            <div class="mv-head-copy">
+              <p class="mv-kicker"><span class="mv-kicker-line" aria-hidden="true"></span>ROUND 06 // MYSTERY VAULT</p>
+              <h2 class="mv-title">MYSTERY <span class="mv-title-accent">BOXES</span></h2>
+            </div>
+            <div class="mv-head-status">
+              <div class="mv-counter" id="mysteryStatus" aria-live="polite">0 / 6 OPENED</div>
+              <p class="mv-hint" id="mysteryHint">Assign a team to each box, then tap a box to reveal its fate.</p>
+            </div>
+          </header>
+          <div class="mv-grid" id="boxGrid"></div>
+          <div class="mv-host" id="mysteryHost" role="group" aria-label="Mystery vault host controls">
+            <div class="mv-host-tags" id="mysteryTags"></div>
+            <div class="mv-host-actions">
+              <button class="mv-host-btn mv-shuffle-btn" id="mysteryShuffleBtn" type="button" data-mv-shuffle>Shuffle &amp; Reset</button>
+              <button class="mv-host-btn mv-fs-btn" id="mysteryFullscreenBtn" type="button" data-mv-fullscreen aria-pressed="false">Fullscreen</button>
+            </div>
           </div>
-          <div class="mystery-status" id="mysteryStatus">0 of 6 opened</div>
-        </div>
-        <div class="box-grid" id="boxGrid"></div>
-        <div class="scene-foot single">
-          <div class="foot-center" id="mysteryFootNote">Box effects apply to the establishment value.</div>
+          <div class="mv-foot" id="mysteryFootNote">Box effects apply to the establishment value.</div>
         </div>
       </section>
 
@@ -153,8 +163,9 @@
     </footer>
   </div>
 
-  <script src="assets/seed.js?v=12"></script>
-  <script src="assets/sync.js?v=12"></script>
-  <script src="assets/stage.js?v=12"></script>
+  <script src="assets/seed.js?v=13"></script>
+  <script src="assets/sync.js?v=13"></script>
+  <script src="assets/mystery.js?v=13"></script>
+  <script src="assets/stage.js?v=13"></script>
 </body>
 </html>

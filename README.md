@@ -63,6 +63,40 @@ control:
   To wipe the demo data and start completely fresh, use **Reset everything to the
   starting demo** in Backup.
 
+### Round 6 — Mystery Vault stage
+
+The projector's Round 6 screen (`assets/mystery.js` + `assets/mystery.css`) is a
+host-driven vault of six sealed 3D boxes (`BOX A`–`BOX F`):
+
+- **Deal** — the six official outcomes are shuffled across A–F with Fisher-Yates
+  the first time the stage opens (and on every Shuffle & Reset). The mapping is
+  saved in the shared state (`mysteryVault.dealId`), so reloads and other devices
+  keep the same boxes. The back faces never contain an outcome before a box locks.
+- **Host bar** — each box has a team selector (`Unassigned` or any team without an
+  open box) so the operator can arrange boxes from the stage. Taking a team or box
+  releases the previous holder. An unassigned box cannot be opened.
+- **Opening a box** — magnetic tilt and spotlight follow the cursor or finger; a
+  click plays a 120ms press beat, then a 550ms 3D flip. The outcome locks halfway
+  through (about 395ms after the click): the face fills with the exact title,
+  description and effect, the asset value updates, the opened box takes the
+  spotlight while the other unflipped boxes dim, and the selector locks open.
+  Positive results pulse a golden/emerald aura (`DOUBLE ASSET VALUE` adds a
+  particle burst); negative results flash crimson and recoil (`ASSET VALUE CUT`
+  adds the strongest recoil and a screen flash). A flipped box stays locked open.
+- **Shuffle & Reset** — press once to arm (label becomes **Confirm shuffle & reset**;
+  press `Esc` or wait about 4 seconds to cancel) and press again to deal a fresh
+  permutation. Every team is unassigned, all six boxes turn face-down, each open
+  box's asset effect and note are reverted to their pre-box values, `revealed` is
+  cleared, box ledger rows are removed, and the vault gets a new `dealId`. The
+  button is disabled while a flip is in progress.
+- **Fullscreen** — the host bar's fullscreen button (or the `F` key) toggles the
+  browser fullscreen mode.
+- **Reduced motion** — when the device prefers reduced motion, a click locks and
+  opens immediately without tilt, anticipation, particles or recoil.
+- **Admin** — Round 6 in Show Admin shows the same boxes with an `Unassigned`
+  option per team, disables **Open box** for unassigned teams, and follows stage
+  reveals and resets live.
+
 For entering only team money, open `money.html` (also linked as **Team money only**
 at the top of Show Admin). It shows one large box per team with the team's **Money
 left (credits)** — the same value as **Cash left** in Show Admin → Teams. Type a

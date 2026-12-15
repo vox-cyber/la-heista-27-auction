@@ -347,39 +347,15 @@
     return `ROUND ${n} COMPLETE · TOTAL = CASH + RESOURCES + ASSET CHANGE`;
   }
 
+  /* Round 6 Mystery Vault is owned by LHMystery (assets/mystery.js): it builds
+     and reconciles the six 3D boxes, runs flips, and commits reveals through
+     commitShow so Admin, Scoreboard and the live relays stay in step. */
   function renderMystery() {
-    const revealedCount = state.teams.filter((t) => state.revealed[t.id]).length;
-    $("mysteryStatus").textContent = `${revealedCount} of ${state.teams.length} opened`;
-
-    $("boxGrid").innerHTML = state.teams.map((t) => {
-      const boxId = state.boxAssignments[t.id];
-      const box = state.boxes.find((b) => b.id === boxId);
-      const rev = state.revealed[t.id];
-      const opened = Boolean(rev);
-      const kind = box ? box.kind : "hike";
-      return `
-        <div class="mbox ${opened ? "is-open " + kind : ""}">
-          <div class="mbox-id">Box ${LH.esc(boxId || "?")}</div>
-          <div class="mbox-team">${LH.esc(t.name)}</div>
-          <div class="mbox-est">${LH.esc(t.establishment || "No establishment")}</div>
-          <div class="mbox-seal">
-            ${opened ? `
-              <div class="mbox-effect">${LH.esc(LH.boxLabel(box))}</div>
-              <div class="mbox-title">${LH.esc(box ? box.title : "")}</div>
-              <div class="mbox-note">${LH.esc(box ? box.note : "")}</div>
-              <div class="mbox-delta">${LH.money(rev.before)} → ${LH.money(rev.after)}</div>
-            ` : `
-              <div class="mbox-sealed">Sealed</div>
-              <div class="mbox-note" style="margin-top:14px;">Assigned. Waiting to be opened.</div>
-            `}
-          </div>
-        </div>`;
-    }).join("");
-
-    const allOpen = LH.allBoxesRevealed(state);
-    $("mysteryFootNote").textContent = state.settings.requireAllBoxes && !allOpen
-      ? "Final standings unlock when all boxes are open."
-      : "Box effects apply to the establishment value.";
+    if (window.LHMystery) {
+      window.LHMystery.render(state);
+      return;
+    }
+    $("mysteryStatus").textContent = `${state.teams.filter((t) => state.revealed[t.id]).length} / ${state.teams.length} OPENED`;
   }
 
   function renderFinal() {
@@ -468,7 +444,9 @@
     const next = LH.clone(state);
     fn(next);
     state = window.LHSync ? window.LHSync.commit(next) : LH.save(next);
+    lastRaw = rawState();
     render();
+    return state;
   }
 
   function enterRules() {
@@ -517,6 +495,12 @@
     bind();
     render();
     if (window.LHSync) LHSync.init("display");
+    if (window.LHMystery) {
+      window.LHMystery.init({
+        commit: (fn) => commitShow(fn),
+        toggleFullscreen
+      });
+    }
     clearInterval(tickHandle);
     tickHandle = setInterval(tick, 250);
   }

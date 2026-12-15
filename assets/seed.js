@@ -130,14 +130,15 @@ window.LH = (() => {
         situations:[]}
     ],
     boxes: [
-      { id:"A", title:"Lucky Bonus",        impact:25,  factor:null, kind:"hike",   note:"Your establishment receives a special financial bonus." },
-      { id:"B", title:"Financial Crisis",   impact:-20, factor:null, kind:"crisis", note:"Your establishment faces an unexpected financial loss." },
-      { id:"C", title:"Golden Opportunity", impact:30,  factor:null, kind:"hike",   note:"Your establishment receives a golden business opportunity." },
-      { id:"D", title:"Emergency Repair",   impact:-15, factor:null, kind:"crisis", note:"An unexpected emergency requires major repair expenses." },
-      { id:"E", title:"Double Asset Value", impact:0,   factor:2,    kind:"hike",   note:"A special opportunity doubles the total value of your establishment." },
-      { id:"F", title:"Asset Value Cut",    impact:0,   factor:0.5,  kind:"crisis", note:"An unexpected financial disaster cuts your establishment's value in half." }
+      { id:"A", title:"LUCKY BONUS",        impact:25,  factor:null, kind:"hike",   note:"Your establishment receives a special financial bonus." },
+      { id:"B", title:"FINANCIAL CRISIS",   impact:-20, factor:null, kind:"crisis", note:"Your establishment faces an unexpected financial loss." },
+      { id:"C", title:"GOLDEN OPPORTUNITY", impact:30,  factor:null, kind:"hike",   note:"Your establishment receives a golden business opportunity." },
+      { id:"D", title:"EMERGENCY REPAIR",   impact:-15, factor:null, kind:"crisis", note:"An unexpected emergency requires major repair expenses." },
+      { id:"E", title:"DOUBLE ASSET VALUE", impact:0,   factor:2,    kind:"hike",   note:"A special opportunity doubles the total value of your establishment." },
+      { id:"F", title:"ASSET VALUE CUT",    impact:0,   factor:0.5,  kind:"crisis", note:"An unexpected financial disaster cuts your establishment’s value in half." }
     ],
     boxAssignments: { "t-01":"A", "t-02":"C", "t-03":"B", "t-04":"E", "t-05":"D", "t-06":"F" },
+    mysteryVault: { dealId: "", dealtAt: "", shuffles: 0 },
     revealed: {},
     ledger: [],
     audit: []
@@ -176,6 +177,22 @@ window.LH = (() => {
     D: "Major repair expenses.",
     E: "Asset value doubles.",
     F: "Asset value cut in half."
+  };
+  const OLD_BOX_TITLES = {
+    A: "Lucky Bonus",
+    B: "Financial Crisis",
+    C: "Golden Opportunity",
+    D: "Emergency Repair",
+    E: "Double Asset Value",
+    F: "Asset Value Cut"
+  };
+  const OLD_BOX_FULL_NOTES = {
+    A: "Your establishment receives a special financial bonus.",
+    B: "Your establishment faces an unexpected financial loss.",
+    C: "Your establishment receives a golden business opportunity.",
+    D: "An unexpected emergency requires major repair expenses.",
+    E: "A special opportunity doubles the total value of your establishment.",
+    F: "An unexpected financial disaster cuts your establishment's value in half."
   };
   const sameList = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -283,18 +300,36 @@ window.LH = (() => {
       box.kind = box.kind === "crisis" ? "crisis" : "hike";
       box.note = str(box.note);
       const seedBox = seed.boxes.find((x) => x.id === box.id);
-      if (seedBox && box.note === OLD_BOX_NOTES[box.id]) box.note = seedBox.note;
+      if (seedBox) {
+        if (box.title === OLD_BOX_TITLES[box.id]) box.title = seedBox.title;
+        if (box.note === OLD_BOX_NOTES[box.id] || box.note === OLD_BOX_FULL_NOTES[box.id]) box.note = seedBox.note;
+      }
       return box;
     });
     const boxIds = new Set(s.boxes.map((b) => b.id));
+    /* Explicit empty assignments mean "Unassigned" and must survive normalize.
+       Missing keys (very old saves) still fall back to the next unused box.
+       A box can only be assigned to one team. */
     const rawAssign = s.boxAssignments && typeof s.boxAssignments === "object" ? s.boxAssignments : {};
     s.boxAssignments = {};
+    const claimedBoxes = new Set();
     s.teams.forEach((t, i) => {
-      const want = str(rawAssign[t.id]).trim();
-      s.boxAssignments[t.id] = boxIds.has(want) ? want : (s.boxes[i] ? s.boxes[i].id : "");
+      const has = Object.prototype.hasOwnProperty.call(rawAssign, t.id);
+      let want = has ? str(rawAssign[t.id]).trim() : "";
+      if (!has) want = s.boxes[i] ? s.boxes[i].id : "";
+      else if (want && !boxIds.has(want)) want = s.boxes[i] ? s.boxes[i].id : "";
+      if (want && claimedBoxes.has(want)) want = "";
+      if (want) claimedBoxes.add(want);
+      s.boxAssignments[t.id] = want;
     });
     s.revealed = s.revealed && typeof s.revealed === "object" ? s.revealed : {};
     Object.keys(s.revealed).forEach((k) => { if (!teamIds.has(k) || !s.revealed[k]) delete s.revealed[k]; });
+    const vault = s.mysteryVault && typeof s.mysteryVault === "object" ? s.mysteryVault : {};
+    s.mysteryVault = {
+      dealId: str(vault.dealId),
+      dealtAt: str(vault.dealtAt),
+      shuffles: Math.max(0, int(vault.shuffles, 0))
+    };
     s.ledger = Array.isArray(s.ledger) ? s.ledger : [];
     s.audit = Array.isArray(s.audit) ? s.audit.slice(-100) : [];
     const roundIds = new Set(s.rounds.map((r) => r.id));
@@ -368,6 +403,23 @@ window.LH = (() => {
   function fmtPts(v, state) { const unit = state && state.event && state.event.currency ? state.event.currency : "pts"; return money(v) + " " + unit; }
   function effectLabel(situation) { const impact = int(situation.impact, 0); return (impact > 0 ? "+" : "") + impact + "%"; }
   function boxLabel(box) { if (!box) return "—"; if (box.factor) return box.factor === 2 ? "×2" : box.factor === 0.5 ? "÷2" : "×" + box.factor; return effectLabel(box); }
+  /* Round 6 stage wording: official outcome labels and outcome types (verbatim). */
+  function boxOutcomeType(box) {
+    if (!box) return "positive";
+    if (box.factor) return Number(box.factor) >= 1 ? "positive-jackpot" : "negative-critical";
+    return int(box.impact, 0) < 0 ? "negative" : "positive";
+  }
+  function boxOutcomeLabel(box) {
+    if (!box) return "—";
+    if (box.factor) {
+      const f = Number(box.factor);
+      if (f === 2) return "Asset Value × 2";
+      if (f === 0.5) return "Asset Value ÷ 2";
+      return "Asset Value × " + f;
+    }
+    const imp = int(box.impact, 0);
+    return Math.abs(imp) + "% " + (imp < 0 ? "Decrease" : "Increase");
+  }
   function applyImpact(asset, impact) { return Math.max(0, Math.round(asset * (1 + int(impact, 0) / 100))); }
   function applyBox(asset, box) { if (!box) return asset; if (box.factor) return Math.max(0, Math.round(asset * Number(box.factor))); return applyImpact(asset, box.impact); }
   function ownerOfResource(state, resourceId) { return state.teams.find((t) => (t.resources || []).includes(resourceId)) || null; }
@@ -457,8 +509,8 @@ window.LH = (() => {
     const next = clone(state); const team = teamById(next, teamId); if (!team) return { state, error: "Team not found." };
     if (next.revealed[teamId]) return { state, error: "Box already revealed." };
     const boxId = next.boxAssignments[teamId]; const box = next.boxes.find((b) => b.id === boxId); if (!box) return { state, error: "No box assigned to this team." };
-    const before = team.establishmentAsset; team.establishmentAsset = applyBox(before, box); team.note = "Box " + box.id + " · " + box.title + " " + boxLabel(box);
-    next.revealed[teamId] = { boxId: box.id, at: nowIso(), before, after: team.establishmentAsset };
+    const before = team.establishmentAsset; const prevNote = str(team.note); team.establishmentAsset = applyBox(before, box); team.note = "Box " + box.id + " · " + box.title + " " + boxLabel(box);
+    next.revealed[teamId] = { boxId: box.id, at: nowIso(), before, after: team.establishmentAsset, prevNote, effectLabel: boxOutcomeLabel(box), outcomeType: boxOutcomeType(box) };
     next.ledger.push({ id: uid("l"), at: nowIso(), roundId: "r6", type: "box", teamId, teamName: team.name, boxId: box.id, boxTitle: box.title, effect: boxLabel(box), before, after: team.establishmentAsset, note: team.name + " opened Box " + box.id + " (" + box.title + " " + boxLabel(box) + ")" });
     next.audit.push({ id: uid("a"), at: nowIso(), action: "box", details: team.name + " opened Box " + box.id + " " + box.title + " " + boxLabel(box) });
     return { state: next, error: null, box };
@@ -479,7 +531,7 @@ window.LH = (() => {
     seed, normalize, load, save, reset, saveStart, loadStart, clearStart,
     resourceById, teamById, roundById, currentRound,
     teamResourceValue, teamScoreParts, teamTotal, rankedTeams, movement,
-    fmtPts, effectLabel, boxLabel, applyImpact, applyBox, ownerOfResource,
+    fmtPts, effectLabel, boxLabel, boxOutcomeType, boxOutcomeLabel, applyImpact, applyBox, ownerOfResource,
     canBuy, doBuy, canSell, doSell, canSwap, doSwap,
     applySituation, revealBox, allBoxesRevealed, snapshotRanks,
     sendCommand, readCommand, getTheme, setTheme, toggleTheme,

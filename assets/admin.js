@@ -501,9 +501,21 @@
     renderAll();
   }
 
+  function restoreBoxReveal(next, team) {
+    const rev = next.revealed[team.id];
+    if (!rev) return false;
+    team.establishmentAsset = Math.max(0, LH.int(rev.before, team.establishmentAsset));
+    if (typeof rev.prevNote === "string") team.note = rev.prevNote;
+    else if (/^Box\s/.test(LH.str(team.note))) team.note = "";
+    delete next.revealed[team.id];
+    return true;
+  }
+
   function openNextBox() {
-    const nextTeam = state.teams.find((t) => !state.revealed[t.id]);
-    if (!nextTeam) { toast("All boxes are already open."); return; }
+    const unrevealed = state.teams.filter((t) => !state.revealed[t.id]);
+    if (!unrevealed.length) { toast("All boxes are already open."); return; }
+    const nextTeam = unrevealed.find((t) => state.boxAssignments[t.id]);
+    if (!nextTeam) { toast("Assign a box to each remaining team before opening them.", true); return; }
     openBoxFor(nextTeam.id);
   }
 
@@ -524,20 +536,31 @@
     const team = LH.teamById(state, teamId);
     if (!team || state.boxAssignments[teamId] === boxId) return;
     const rev = state.revealed[teamId];
-    if (rev && !confirm(`${team.name}'s box is already open. Change the box and remove the old effect?`)) {
-      renderAll();
-      return;
+    /* A box belongs to one team only. Taking a box that another team already
+       holds releases that team; if either open box loses its box, undo it. */
+    const displaced = boxId
+      ? state.teams.find((t) => t.id !== teamId && state.boxAssignments[t.id] === boxId) || null
+      : null;
+    const displacedRev = displaced ? state.revealed[displaced.id] : null;
+    if (rev || displacedRev) {
+      const msg = rev
+        ? `${team.name}'s box is already open. Change the box and remove the old effect?`
+        : `${displaced.name}'s open box is being reassigned. Continue and remove its effect?`;
+      if (!confirm(msg)) { renderAll(); return; }
     }
     edit((next) => {
       const t = LH.teamById(next, teamId);
-      const old = next.revealed[teamId];
-      if (old) {
-        t.establishmentAsset = Math.max(0, LH.int(old.before, t.establishmentAsset));
-        delete next.revealed[teamId];
-      }
-      next.boxAssignments[teamId] = boxId;
-      next.audit.push({ id: LH.uid("a"), at: LH.nowIso(), action: "box-assign", details: `${team.name} box set to ${boxId}` });
-    }, rev ? "Box changed. The old box result was removed." : "Box assignment changed.");
+      restoreBoxReveal(next, t);
+      next.teams.forEach((other) => {
+        if (other.id === teamId) return;
+        if (boxId && next.boxAssignments[other.id] === boxId) {
+          restoreBoxReveal(next, other);
+          next.boxAssignments[other.id] = "";
+        }
+      });
+      next.boxAssignments[teamId] = boxId || "";
+      next.audit.push({ id: LH.uid("a"), at: LH.nowIso(), action: "box-assign", details: boxId ? `${team.name} box set to ${boxId}` : `${team.name} box unassigned` });
+    }, rev || displacedRev ? "Box changed. The old box result was removed." : "Box assignment changed.");
     renderAll();
   }
 
