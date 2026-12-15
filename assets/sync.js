@@ -45,6 +45,8 @@ window.LHSync = (() => {
   }
 
   /* Apply a remote copy only when it is newer than this device's copy. */
+  let lastPushRev = -1;
+  let lastPushAt = 0;
   function handleIncoming(incoming, via) {
     const local = LH.load();
     const ir = revOf(incoming);
@@ -54,8 +56,16 @@ window.LHSync = (() => {
       window.dispatchEvent(new CustomEvent("lh:state", { detail: { source: via, remote: true, syncRev: ir } }));
       return true;
     }
-    /* An admin device holds edits the relay has not seen yet: send them again. */
-    if (role === "admin" && lr > ir && lr > 0) publish(local);
+    /* An admin device holds edits a relay has not seen yet (for example after
+       being offline). Re-send that newer copy, but coalesce repeats so a burst
+       of old cached relay messages cannot flood the relays. */
+    if (role === "admin" && lr > ir && lr > 0) {
+      if (lastPushRev !== lr || Date.now() - lastPushAt > 4000) {
+        lastPushRev = lr;
+        lastPushAt = Date.now();
+        publish(local);
+      }
+    }
     return false;
   }
 
@@ -239,15 +249,12 @@ window.LHSync = (() => {
       setStatus("mqtt", "online");
       clearInterval(mqtt.pingTimer);
       mqtt.pingTimer = setInterval(() => { if (mqtt.ws && mqtt.ws.readyState === 1) mqttSend(pingPacket()); }, 25000);
-      /* Give the broker's retained message a moment to arrive before an admin
-         re-publishes its own copy, so a stale phone never overwrites newer state. */
+      /* Never re-publish local state here: the broker's retained message is
+         about to arrive, and if our copy is newer handleIncoming() will send it.
+         Only flush a state that was edited while we were offline. */
       clearTimeout(mqtt.graceTimer);
-      mqtt.graceTimer = setTimeout(() => {
-        if (mqtt.ui !== "online") return;
-        const local = LH.load();
-        if (role === "admin" && revOf(local) > 0) publish(local);
-        flushMqtt();
-      }, 900);
+      mqtt.graceTimer = null;
+      flushMqtt();
       return;
     }
     if (type === 3) { // PUBLISH
@@ -313,7 +320,7 @@ window.LHSync = (() => {
       if (ntfy.es !== es) return;
       ntfy.attempt = 0;
       setStatus("ntfy", "online");
-      if (role === "admin" && ntfyPending) flushNtfy();
+      if (ntfyPending) flushNtfy();
     };
     es.addEventListener("message", (ev) => {
       if (ntfy.es !== es) return;
@@ -377,31 +384,45 @@ window.LHSync = (() => {
     flushNtfy();
   }
 
+  let ntfyRetryAt = 0;
   function flushNtfy() {
-    if (ntfyBusy || !ntfyPending) return;
-    const wait = Math.max(0, 2200 - (Date.now() - ntfyLastAt));
+    if (ntfyBusy || !ntfyPending || ntfyTimer) return;
+    if (!ntfy.es || ntfy.ui === "offline") return; // wait for the stream to come back
+    const now = Date.now();
+    const wait = Math.max(0, 2200 - (now - ntfyLastAt), ntfyRetryAt - now);
     if (wait > 0) {
-      clearTimeout(ntfyTimer);
-      ntfyTimer = setTimeout(flushNtfy, wait);
+      ntfyTimer = setTimeout(() => { ntfyTimer = null; flushNtfy(); }, wait);
       return;
     }
     const next = ntfyPending;
     ntfyPending = null;
     ntfyBusy = true;
-    ntfyLastAt = Date.now();
+    ntfyLastAt = now;
+    let retry = false;
     gzipB64(JSON.stringify(next))
       .then((b64) => {
         const body = NTFY_PREFIX + b64;
         if (body.length > NTFY_MAX_CHARS) return null; // keep it inline; MQTT already carries it
-        return fetch(NTFY_BASE, { method: "POST", body, headers: { "Content-Type": "text/plain" }, cache: "no-store" });
+        return fetch(NTFY_BASE, { method: "POST", body, headers: { "Content-Type": "text/plain" }, cache: "no-store" })
+          .then((res) => { if (!res.ok) retry = true; });
       })
-      .catch(() => {})
+      .catch(() => { retry = true; })
       .then(() => {
         ntfyBusy = false;
-        if (ntfyPending) flushNtfy();
-      }, () => {
-        ntfyBusy = false;
-        if (ntfyPending) flushNtfy();
+        /* A failed post (rate limit, brief network drop) is queued again unless
+           an even newer edit is already waiting to be sent. */
+        if (retry) {
+          if (!ntfyPending) ntfyPending = next;
+          ntfyRetryAt = Date.now() + 4500;
+        }
+        if (ntfyPending) {
+          if (retry) {
+            clearTimeout(ntfyTimer);
+            ntfyTimer = setTimeout(() => { ntfyTimer = null; flushNtfy(); }, 4500);
+          } else {
+            flushNtfy();
+          }
+        }
       });
   }
 
@@ -416,13 +437,13 @@ window.LHSync = (() => {
   }
 
   function kick() {
+    /* Reconnect dead relays and send anything queued from offline edits.
+       Deliberately do NOT re-publish stored state here: an old tab must never
+       overwrite newer state on the relays. Newer local edits are re-sent by
+       handleIncoming() only after comparing revisions. */
     if (mqtt.ui !== "online" || !mqtt.ws || mqtt.ws.readyState !== 1) mqttReconnectNow();
     if (ntfy.ui !== "online" || !ntfy.es) ntfyReconnectNow();
     if (mqtt.ui === "online") flushMqtt();
-    if (role === "admin") {
-      const local = LH.load();
-      if (revOf(local) > 0) publish(local);
-    }
   }
 
   function init(initRole) {
