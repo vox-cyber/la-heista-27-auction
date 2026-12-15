@@ -169,6 +169,14 @@ window.LH = (() => {
     3: { title: "Swap Round 2" },
     5: { title: "Mystery Deal", description: "Each team receives one sealed mystery box and follows its outcome." }
   };
+  const OLD_BOX_NOTES = {
+    A: "A special financial bonus.",
+    B: "An unexpected financial loss.",
+    C: "A golden business opportunity.",
+    D: "Major repair expenses.",
+    E: "Asset value doubles.",
+    F: "Asset value cut in half."
+  };
   const sameList = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
 
   function normalize(raw) {
@@ -274,6 +282,8 @@ window.LH = (() => {
       if (box.factor !== null && (!Number.isFinite(box.factor) || box.factor <= 0)) box.factor = null;
       box.kind = box.kind === "crisis" ? "crisis" : "hike";
       box.note = str(box.note);
+      const seedBox = seed.boxes.find((x) => x.id === box.id);
+      if (seedBox && box.note === OLD_BOX_NOTES[box.id]) box.note = seedBox.note;
       return box;
     });
     const boxIds = new Set(s.boxes.map((b) => b.id));
