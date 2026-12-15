@@ -54,6 +54,14 @@ control:
   `Show the situations`), and `Reset timer`. These four work while a round is in
   its introduction or live phase.
 - **Round** and **Screen on the projector** pickers jump straight to any round or screen.
+- **Back to title screen** — whenever the show is past the title, a second button
+  appears next to the big next-step button and returns the projector to the
+  opening title screen. The projector itself also has a small **Back to title**
+  button in the top-right corner on round, mystery and final screens (the rules
+  screen has its own **Back to title** button). Going back to the title keeps all
+  team scores, resources and cash; it only changes the screen and pauses the timer.
+  To wipe the demo data and start completely fresh, use **Reset everything to the
+  starting demo** in Backup.
 
 For entering only team money, open `money.html` (also linked as **Team money only**
 at the top of Show Admin). It shows one large box per team with the team's **Money

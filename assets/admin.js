@@ -255,10 +255,13 @@
     $("nowHint").textContent = hint;
 
     const steps = $("nowSteps");
+    const backToTitle = scene !== "standby" && !(next && next.action === "standby")
+      ? `<button class="big-btn soft" type="button" data-next-action="standby">Back to title screen</button>`
+      : "";
     if (next) {
-      steps.innerHTML = `<button class="big-btn primary" type="button" data-next-action="${attr(next.action)}" data-next-arg="${LH.esc(next.arg || "")}">${LH.esc(next.label)}</button>`;
+      steps.innerHTML = `<button class="big-btn primary" type="button" data-next-action="${attr(next.action)}" data-next-arg="${LH.esc(next.arg || "")}">${LH.esc(next.label)}</button>${backToTitle}`;
     } else {
-      steps.innerHTML = `<button class="big-btn" type="button" disabled>Open all mystery boxes first</button>`;
+      steps.innerHTML = `<button class="big-btn" type="button" disabled>Open all mystery boxes first</button>${backToTitle}`;
     }
 
     $("nowOptIntro").textContent = `Round ${pad2(round.number)} · Introduction`;

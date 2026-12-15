@@ -41,6 +41,8 @@
     applyTheme();
     const view = effectiveView();
     renderTopbar();
+    const backBtn = $("stageBackBtn");
+    if (backBtn) backBtn.hidden = view.scene === "standby" || view.scene === "rules";
     renderSceneVisibility(view);
     renderStandby();
     renderRules();
@@ -531,10 +533,12 @@
     const rulesBtn = $("rulesBtn");
     const rulesBackBtn = $("rulesBackBtn");
     const startFirstBtn = $("startFirstBtn");
+    const stageBackBtn = $("stageBackBtn");
     if (beginBtn) beginBtn.addEventListener("click", enterRules);
     if (rulesBtn) rulesBtn.addEventListener("click", enterRules);
     if (rulesBackBtn) rulesBackBtn.addEventListener("click", backToTitle);
     if (startFirstBtn) startFirstBtn.addEventListener("click", startFirstRound);
+    if (stageBackBtn) stageBackBtn.addEventListener("click", backToTitle);
 
     window.addEventListener("lh:state", () => {
       lastRaw = rawState();
