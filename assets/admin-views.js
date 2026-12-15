@@ -93,8 +93,10 @@ window.LHAdminViews = (() => {
             <div class="timer-hint" id="nowTimerHint"></div>
             <div class="big-btn-row">
               <button class="big-btn primary" type="button" id="nowTimerToggle" data-timer-action="toggle">Start timer</button>
-              <button class="big-btn soft" type="button" id="nowTimerReset" data-timer-action="reset">Reset</button>
+              <button class="big-btn soft" type="button" id="nowTimerSkip" data-timer-action="skip">Skip time</button>
+              <button class="big-btn soft" type="button" id="nowTimerReset" data-timer-action="reset">Reset timer</button>
             </div>
+            <div class="field-help" style="margin-top:8px;">Start or stop the clock, skip the rest of the time, or reset it to the full round time.</div>
           </div>
         </div>
         <div class="field-block">

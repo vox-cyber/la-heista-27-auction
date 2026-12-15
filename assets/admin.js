@@ -273,6 +273,7 @@
     const allowed = timerControlAllowed();
     $("nowTimerToggle").disabled = !allowed;
     $("nowTimerReset").disabled = !allowed;
+    if ($("nowTimerSkip")) $("nowTimerSkip").disabled = !allowed || timerRemaining() <= 0;
     updateNowTimer();
   }
 
@@ -295,20 +296,22 @@
       else if (view.scene === "round") hint = "The timer is finished for this round.";
       else hint = "Timers run inside a round. Choose a round to begin.";
     } else if (running) {
-      hint = "Timer is running on the projector.";
-      label = "Pause timer";
+      hint = "Timer is running on the projector. Press Stop timer to pause it.";
+      label = "Stop timer";
     } else if (rem <= 0) {
-      hint = "Time is up.";
+      hint = "Time is up. Press the big next button to show the situations.";
       label = "Start again";
     } else if (rem < total - 0.5) {
-      hint = "Timer is paused. Continue when ready.";
+      hint = "Timer is stopped. Press Continue timer when ready.";
       label = "Continue timer";
     } else {
-      hint = "Timer is ready. Start it when teams are ready.";
+      hint = "Timer is ready. Press Start timer when teams are ready.";
       label = "Start timer";
     }
     $("nowTimerHint").textContent = hint;
     $("nowTimerToggle").textContent = label;
+    const skipBtn = $("nowTimerSkip");
+    if (skipBtn) skipBtn.disabled = !timerControlAllowed() || rem <= 0;
 
     if (state.timer.running && rem <= 0 && state.timer.endsAt && lastZeroEndsAt !== state.timer.endsAt) {
       lastZeroEndsAt = state.timer.endsAt;
@@ -432,6 +435,25 @@
       zeroRefreshKey = null;
       lastZeroEndsAt = null;
       updateNowStatus();
+      return;
+    }
+
+    if (kind === "skip") {
+      /* End the countdown right now and show the live board at 00:00.
+         The big next button then says "Show the situations". */
+      const round = LH.currentRound(state);
+      edit((next) => {
+        const r = next.rounds.find((x) => x.id === round.id) || round;
+        const mins = Math.max(1, LH.int(r.minutes, 10));
+        next.phase.roundId = r.id;
+        next.phase.scene = "round";
+        next.phase.roundPhase = "live";
+        next.timer = { roundId: r.id, durationSec: mins * 60, remainingSec: 0, endsAt: 0, running: false };
+      });
+      zeroRefreshKey = null;
+      lastZeroEndsAt = null;
+      updateNowStatus();
+      toast("Time skipped. The next button is Show the situations.");
       return;
     }
 

@@ -37,6 +37,23 @@ This uses public relays (no sign-up), so treat the link as private to the event
 and keep the backup file nearby. If the internet drops, Admin keeps saving on
 the device and re-sends when it reconnects.
 
+## Running the show from Admin
+
+Open `admin.html` (phone or laptop). The **Show now** card (section 1) holds every
+control:
+
+- **Projector is showing** — the big button always tells you the next step
+  (`Show the rules` → `Start Round 01 · Buy Round` → `Start the timer` →
+  `Show the situations` → `Show the round summary` → next round / final standings).
+  On the projector's title screen the **Enter the auction →** button does the
+  same as "Show the rules", and **Start Round 01 →** on the rules screen starts
+  the first round.
+- **Round timer** — `Start timer` / `Stop timer`, `Continue timer`, `Skip time`
+  (ends the countdown at once and shows the live board at 00:00, ready for
+  `Show the situations`), and `Reset timer`. These four work while a round is in
+  its introduction or live phase.
+- **Round** and **Screen on the projector** pickers jump straight to any round or screen.
+
 ## Scoring
 
 Every team starts with a score of **1,000**:
