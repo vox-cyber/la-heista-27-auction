@@ -25,9 +25,12 @@
             <div class="admin-sub" id="adminEventLine">La Heista '27</div>
           </div>
         </div>
-        <div class="save-state" id="saveState" role="status" aria-live="polite">All changes saved</div>
+        <div class="admin-status">
+          <div class="sync-pill is-connecting" id="syncState" role="status" aria-live="polite">Connecting…</div>
+          <div class="save-state" id="saveState" role="status" aria-live="polite">All changes saved</div>
+        </div>
       </div>
-      <p class="admin-intro">Change anything below. It saves by itself and updates the projector and scoreboard.</p>
+      <p class="admin-intro">Change anything below. It saves by itself and sends the change to the projector and scoreboard on any device.</p>
     </header>
 
     <nav class="admin-index" aria-label="Jump to a section">
@@ -56,6 +59,7 @@
   <div class="admin-toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/seed.js"></script>
+  <script src="assets/sync.js"></script>
   <script src="assets/admin-views.js"></script>
   <script src="assets/admin.js"></script>
 </body>

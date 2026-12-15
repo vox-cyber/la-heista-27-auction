@@ -27,9 +27,11 @@ window.LHAdminViews = (() => {
   }
 
   function teamTotalHtml(state, team) {
-    const rv = LH.teamResourceValue(state, team);
-    const total = LH.teamTotal(state, team);
-    return `Asset ${money(team.establishmentAsset)} + Resources ${money(rv)} + Cash ${money(team.cash)} = <strong>${money(total)} ${esc(state.event.currency || "pts")}</strong>`;
+    const p = LH.teamScoreParts(state, team);
+    const parts = [`Cash ${money(p.cash)}`];
+    if (p.resources !== null) parts.push(`Resources ${money(p.resources)}`);
+    if (p.assetDelta !== null) parts.push(`Asset change ${p.assetDelta > 0 ? "+" : ""}${money(p.assetDelta)}`);
+    return `${parts.join(" + ")} = <strong>${money(p.total)} ${esc(state.event.currency || "pts")}</strong>`;
   }
 
   function resourceStatus(state, res) {
@@ -170,9 +172,9 @@ window.LHAdminViews = (() => {
             <span class="field-help">Used for Asset Auction and highlights.</span>
           </label>
           <label class="field span-2">
-            <span class="field-label">Line at the bottom of the title screen</span>
-            <input type="text" data-event-field="note" value="${esc(e.note)}" autocomplete="off">
-            <span class="field-help">For example: The show starts soon.</span>
+            <span class="field-label">Words on the big start button</span>
+            <input type="text" data-event-field="startLabel" value="${esc(e.startLabel || "Enter the auction")}" autocomplete="off">
+            <span class="field-help">Shown on the title screen. For example: Enter the auction.</span>
           </label>
         </div>
       </div>
@@ -503,17 +505,8 @@ window.LHAdminViews = (() => {
     const s = state.settings;
     return `${sectionOpen(8, "scoring", "Scoring", "The rules for working out scores and a few projector choices.")}
       <div class="card">
+        <p class="field-help" style="margin:0 0 14px;">Every team starts with a score of <strong>1,000 points</strong>: 1,000 cash, plus one establishment worth 1,000. The score is cash left + resource values + asset change (asset value minus its 1,000 starting value). Paying the listed price for a resource keeps the score at 1,000.</p>
         <div class="edit-grid three">
-          <label class="field">
-            <span class="field-label">Starting cash shown on the title screen</span>
-            <input type="number" min="0" step="50" data-setting-field="startingBudget" value="${LH.int(s.startingBudget, 1000)}">
-            <span class="field-help">Existing team cash is edited in Teams.</span>
-          </label>
-          <label class="field">
-            <span class="field-label">Starting asset value</span>
-            <input type="number" min="0" step="50" data-setting-field="startingAsset" value="${LH.int(s.startingAsset, 1000)}">
-            <span class="field-help">Existing team assets are edited in Teams.</span>
-          </label>
           <label class="field">
             <span class="field-label">Most resources per team</span>
             <input type="number" min="1" step="1" data-setting-field="maxResources" value="${LH.int(s.maxResources, 4)}">
@@ -522,11 +515,11 @@ window.LHAdminViews = (() => {
           <label class="field span-2">
             <span class="field-label">How the final score is worked out</span>
             <select data-setting-field="scoreFormula">
-              <option value="asset_plus_cash" ${s.scoreFormula === "asset_plus_cash" ? "selected" : ""}>Asset value + resource prices + cash left</option>
-              <option value="asset_cash" ${s.scoreFormula === "asset_cash" ? "selected" : ""}>Asset value + cash left</option>
-              <option value="resource_cash" ${s.scoreFormula === "resource_cash" ? "selected" : ""}>Resource prices + cash left</option>
+              <option value="asset_plus_cash" ${s.scoreFormula === "asset_plus_cash" ? "selected" : ""}>Cash left + resource values + asset change</option>
+              <option value="asset_cash" ${s.scoreFormula === "asset_cash" ? "selected" : ""}>Cash left + asset change</option>
+              <option value="resource_cash" ${s.scoreFormula === "resource_cash" ? "selected" : ""}>Cash left + resource values</option>
             </select>
-            <span class="field-help">The default adds all three together.</span>
+            <span class="field-help">The default adds all three together. Every option starts at 1,000.</span>
           </label>
           <label class="field">
             <span class="field-label">Final scoring time (minutes)</span>

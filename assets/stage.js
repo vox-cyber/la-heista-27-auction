@@ -72,7 +72,8 @@
     $("heroEdition").textContent = state.event.edition || "";
     $("heroAuction").textContent = (state.event.subtitle || "Asset Auction").toUpperCase();
     $("heroTagline").textContent = (state.event.tagline || "").toUpperCase();
-    $("heroNote").textContent = state.event.note || "";
+    const beginBtn = $("beginBtn");
+    if (beginBtn) beginBtn.innerHTML = LH.esc(state.event.startLabel || "Enter the auction") + ' <span class="btn-arrow" aria-hidden="true">&rarr;</span>';
     $("heroFacts").innerHTML = `
       <div class="fact"><span class="fact-v">${state.teams.length}</span><span class="fact-l">Teams</span></div>
       <div class="fact"><span class="fact-v">${state.rounds.length}</span><span class="fact-l">Rounds</span></div>
@@ -236,7 +237,7 @@
         <div class="board-panel">
           <div class="board-panel-head">
             <h3>Live standings</h3>
-            <span>asset + resources + cash</span>
+            <span>cash + resources + asset change</span>
           </div>
           <div class="team-rail">${rail}</div>
         </div>
@@ -313,7 +314,7 @@
         <div class="board-panel" style="padding:14px 16px;">
           <div class="board-panel-head">
             <h3>Standings after Round ${String(round.number).padStart(2, "0")}</h3>
-            <span>Total = asset + resources + cash</span>
+            <span>Total = cash + resources + asset change</span>
           </div>
           <table class="stand-table">
             <thead>
@@ -341,7 +342,7 @@
     if (roundPhase === "intro") return `ROUND ${n} · ${LH.int(round.minutes, 10)} MINUTES`;
     if (roundPhase === "live") return `ROUND ${n} · ${state.timer.running ? "TIMER RUNNING" : "TIMER PAUSED"}`;
     if (roundPhase === "reveal") return `ROUND ${n} · SITUATIONS`;
-    return `ROUND ${n} COMPLETE · TOTAL = ASSET + RESOURCES + CASH`;
+    return `ROUND ${n} COMPLETE · TOTAL = CASH + RESOURCES + ASSET CHANGE`;
   }
 
   function renderMystery() {
@@ -433,9 +434,9 @@
       ? `<span><strong>Winner</strong> · ${LH.esc(winner.name)} · ${LH.money(winner.total)} ${LH.esc(state.event.currency || "pts")}</span><span>Asset ${LH.money(winner.establishmentAsset)} · Resources ${LH.money(winner.resourceValue)} · Cash ${LH.money(winner.cash)}</span>`
       : "";
     const formulaLabels = {
-      asset_plus_cash: "Score = asset value + resources + cash left",
-      asset_cash: "Score = asset value + cash left",
-      resource_cash: "Score = resources + cash left"
+      asset_plus_cash: "Score = 1,000 + cash change + resources + asset change from 1,000",
+      asset_cash: "Score = cash left + asset change from 1,000",
+      resource_cash: "Score = cash left + resource values"
     };
     $("finalFoot").textContent = formulaLabels[state.settings.scoreFormula] || formulaLabels.asset_plus_cash;
   }
@@ -449,6 +450,52 @@
   function toggleFullscreen() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.().catch(() => {});
+  }
+
+  /* Title / rules buttons write the same show state an admin device writes,
+     then publish it so the phone admin and the scoreboard follow along. */
+  function stopTimerIn(next) {
+    if (!next.timer.running) return;
+    const rem = Math.max(0, Math.ceil((next.timer.endsAt - Date.now()) / 1000));
+    next.timer.running = false;
+    next.timer.remainingSec = rem;
+    next.timer.endsAt = 0;
+  }
+
+  function commitShow(fn) {
+    const next = LH.clone(state);
+    fn(next);
+    state = window.LHSync ? window.LHSync.commit(next) : LH.save(next);
+    render();
+  }
+
+  function enterRules() {
+    commitShow((next) => {
+      stopTimerIn(next);
+      next.phase.scene = "rules";
+      next.phase.roundPhase = "intro";
+    });
+  }
+
+  function backToTitle() {
+    commitShow((next) => {
+      stopTimerIn(next);
+      next.phase.scene = "standby";
+      next.phase.roundPhase = "intro";
+    });
+  }
+
+  function startFirstRound() {
+    const round = state.rounds[0];
+    if (!round) return;
+    commitShow((next) => {
+      const r = next.rounds.find((x) => x.id === round.id) || next.rounds[0];
+      const mins = Math.max(1, LH.int(r.minutes, 10));
+      next.phase.roundId = r.id;
+      next.phase.scene = r.type === "mystery" ? "mystery" : "round";
+      next.phase.roundPhase = "intro";
+      next.timer = { roundId: r.id, durationSec: mins * 60, remainingSec: mins * 60, endsAt: 0, running: false };
+    });
   }
 
   function tick() {
@@ -467,6 +514,7 @@
     lastRaw = rawState();
     bind();
     render();
+    if (window.LHSync) LHSync.init("display");
     clearInterval(tickHandle);
     tickHandle = setInterval(tick, 250);
   }
@@ -477,6 +525,21 @@
         e.preventDefault();
         toggleFullscreen();
       }
+    });
+
+    const beginBtn = $("beginBtn");
+    const rulesBtn = $("rulesBtn");
+    const rulesBackBtn = $("rulesBackBtn");
+    const startFirstBtn = $("startFirstBtn");
+    if (beginBtn) beginBtn.addEventListener("click", enterRules);
+    if (rulesBtn) rulesBtn.addEventListener("click", enterRules);
+    if (rulesBackBtn) rulesBackBtn.addEventListener("click", backToTitle);
+    if (startFirstBtn) startFirstBtn.addEventListener("click", startFirstRound);
+
+    window.addEventListener("lh:state", () => {
+      lastRaw = rawState();
+      state = LH.load();
+      render();
     });
 
     window.addEventListener("storage", (e) => {

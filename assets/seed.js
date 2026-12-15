@@ -29,6 +29,7 @@ window.LH = (() => {
 
   const seed = {
     version: VERSION,
+    syncRev: 0,
     updatedAt: "",
     phase: { scene: "standby", roundId: "r1", revealIndex: 0 },
     timer: { roundId: "r1", durationSec: 600, remainingSec: 600, endsAt: 0, running: false },
@@ -36,11 +37,11 @@ window.LH = (() => {
       fest: "La Heista",
       edition: "'27",
       subtitle: "Asset Auction",
-      date: "25 JAN 2027",
+      date: "16 DEC 2026",
       venue: "THRISSUR · KERALA",
       strapline: "MANAGEMENT FEST / ASSET AUCTION",
       tagline: "Six teams. Three rounds. One final reveal.",
-      note: "The show starts soon.",
+      startLabel: "Enter the auction",
       currency: "pts",
       accent: "#f04b23",
       theme: "light"
@@ -55,12 +56,12 @@ window.LH = (() => {
       bidding: "Bidding: the listed price is the starting point. The winning team pays the final accepted bid.",
       howHeading: "How the room runs",
       steps: [
-        "Each team starts with 1,000 points cash and one establishment worth 1,000 points.",
+        "Each team starts with 1,000 points cash and one establishment worth 1,000 points. Every team's score starts at 1,000.",
         "Buy up to four resources in total. You cannot spend more cash than you have.",
         "The highest valid bid wins the resource and pays the final bid amount.",
         "Swaps need both teams to agree. A swap may include cash, and the organiser records it.",
         "Each round ends with two situations. A crisis lowers an establishment's value; a hike raises it. Only the affected establishment changes.",
-        "In Round 6, each team opens one mystery box. The final score is asset value plus resource value plus cash left."
+        "In Round 6, each team opens one mystery box. The final score is cash left + resource values + the change in asset value (asset value minus its 1,000 starting value)."
       ],
       scheduleHeading: "Round schedule",
       scheduleTimerLabel: "Timer"
@@ -139,12 +140,20 @@ window.LH = (() => {
     audit: []
   };
 
+  const LEGACY_DATE = /^25\s+jan\s+2027$/i;
+  const LEGACY_STEP_1 = "Each team starts with 1,000 points cash and one establishment worth 1,000 points.";
+  const LEGACY_STEP_6 = "In Round 6, each team opens one mystery box. The final score is asset value plus resource value plus cash left.";
+
   function normalize(raw) {
     const s = raw && typeof raw === "object" ? clone(raw) : clone(seed);
     s.version = VERSION;
+    s.syncRev = Math.max(0, num(s.syncRev, 0));
     s.updatedAt = str(s.updatedAt, "");
     s.event = { ...seed.event, ...(s.event || {}) };
     Object.keys(seed.event).forEach((k) => { s.event[k] = str(s.event[k], seed.event[k]); });
+    if (LEGACY_DATE.test(s.event.date.trim())) s.event.date = seed.event.date;
+    s.event.startLabel = s.event.startLabel.trim() || seed.event.startLabel;
+    delete s.event.note;
     if (!isHex(s.event.accent)) s.event.accent = seed.event.accent;
     if (s.event.theme !== "dark") s.event.theme = "light";
     s.rules = { ...seed.rules, ...(s.rules || {}) };
@@ -152,6 +161,11 @@ window.LH = (() => {
     const seedSteps = clone(seed.rules.steps);
     const rawSteps = Array.isArray(s.rules.steps) ? s.rules.steps : seedSteps;
     s.rules.steps = rawSteps.map((x, i) => str(x, seedSteps[i] || "")).slice(0, 12);
+    s.rules.steps = s.rules.steps.map((x, i) => {
+      if (i === 0 && x === LEGACY_STEP_1) return seedSteps[0];
+      if (i === 5 && x === LEGACY_STEP_6) return seedSteps[5];
+      return x;
+    });
     s.settings = { ...seed.settings, ...(s.settings || {}) };
     s.settings.startingBudget = Math.max(0, int(s.settings.startingBudget, 1000));
     s.settings.startingAsset = Math.max(0, int(s.settings.startingAsset, 1000));
@@ -281,13 +295,20 @@ window.LH = (() => {
   function roundById(state, id) { return state.rounds.find((r) => r.id === id) || null; }
   function currentRound(state) { return roundById(state, state.phase.roundId) || state.rounds[0]; }
   function teamResourceValue(state, team) { return (team.resources || []).reduce((sum, rid) => { const res = resourceById(state, rid); return sum + (res ? res.price : 0); }, 0); }
-  function teamTotal(state, team) {
+  /* Every team starts with a score of 1,000. The establishment's starting value (1,000) is
+     the zero point for asset changes; cash left is the starting score. Paying the listed
+     price for a resource moves cash into resource value, so the total stays 1,000. */
+  const SCORE_BASE_CASH = seed.settings.startingBudget;
+  const SCORE_BASE_ASSET = seed.settings.startingAsset;
+  function teamScoreParts(state, team) {
     const rv = teamResourceValue(state, team);
+    const assetDelta = team.establishmentAsset - SCORE_BASE_ASSET;
     const formula = state.settings.scoreFormula;
-    if (formula === "asset_cash") return team.establishmentAsset + team.cash;
-    if (formula === "resource_cash") return rv + team.cash;
-    return team.establishmentAsset + rv + team.cash;
+    if (formula === "asset_cash") return { total: team.cash + assetDelta, cash: team.cash, resources: null, assetDelta };
+    if (formula === "resource_cash") return { total: team.cash + rv, cash: team.cash, resources: rv, assetDelta: null };
+    return { total: team.cash + rv + assetDelta, cash: team.cash, resources: rv, assetDelta };
   }
+  function teamTotal(state, team) { return teamScoreParts(state, team).total; }
   function rankedTeams(state) {
     return [...state.teams].map((t) => ({ ...t, resourceValue: teamResourceValue(state, t), total: teamTotal(state, t) }))
       .sort((a, b) => b.total - a.total || b.establishmentAsset - a.establishmentAsset || b.cash - a.cash || a.name.localeCompare(b.name))
@@ -412,7 +433,7 @@ window.LH = (() => {
     clone, str, num, int, esc, uid, pad2, nowIso, money, initials,
     seed, normalize, load, save, reset, saveStart, loadStart, clearStart,
     resourceById, teamById, roundById, currentRound,
-    teamResourceValue, teamTotal, rankedTeams, movement,
+    teamResourceValue, teamScoreParts, teamTotal, rankedTeams, movement,
     fmtPts, effectLabel, boxLabel, applyImpact, applyBox, ownerOfResource,
     canBuy, doBuy, canSell, doSell, canSwap, doSwap,
     applySituation, revealBox, allBoxesRevealed, snapshotRanks,

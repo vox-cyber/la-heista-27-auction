@@ -78,7 +78,21 @@ strong { font-weight: 600; }
 .hero-edition { color: var(--accent); }
 .hero-auction { font-family: var(--mono); font-size: clamp(11px, 0.76vw, 14px); font-weight: 600; line-height: 1.4; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin: clamp(12px, 2.2vh, 24px) 0 0; }
 .hero-sub { font-size: clamp(15px, 1.9vh, 20px); line-height: 1.4; color: var(--muted); margin: clamp(6px, 1.2vh, 13px) 0 0; max-width: 48ch; font-weight: 600; letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance; }
-.hero-note { font-family: var(--mono); font-size: clamp(10px, 0.7vw, 13px); font-weight: 600; line-height: 1.5; color: var(--muted); margin: clamp(18px, 2.8vh, 32px) 0 0; letter-spacing: 0.14em; text-transform: uppercase; }
+/* buttons */
+.stage-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: clamp(48px, 6.4vh, 62px); padding: 12px clamp(20px, 1.8vw, 32px); border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); box-shadow: 4px 4px 0 var(--ink); color: var(--ink); font-family: var(--mono); font-size: clamp(13px, 0.95vw, 17px); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.15; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, translate 150ms ease; -webkit-tap-highlight-color: transparent; }
+.stage-btn:hover { background: var(--ink); color: var(--paper); translate: 2px 2px; box-shadow: 2px 2px 0 var(--ink); }
+.stage-btn:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--ink); }
+.stage-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.stage-btn.primary { background: var(--accent); color: var(--accent-ink); }
+.stage-btn.primary:hover { background: var(--ink); color: var(--paper); }
+.stage-btn.ghost { background: transparent; box-shadow: none; border-color: var(--line-strong); color: var(--ink-soft); }
+.stage-btn.ghost:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--ink); }
+.stage-btn.small { min-height: 44px; padding: 9px 16px; font-size: clamp(12px, 0.82vw, 15px); }
+.stage-btn:disabled { opacity: 0.38; cursor: not-allowed; translate: 0 0; box-shadow: none; }
+.btn-arrow { font-family: var(--sans); font-size: 1.15em; line-height: 1; }
+.title-actions { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(10px, 0.9vw, 16px); margin-top: clamp(20px, 3.4vh, 38px); }
+.rules-actions { flex: none; padding-top: 4px; }
+.scene-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .hero-aside { flex: 0 0 auto; width: auto; min-width: clamp(140px, 10vw, 180px); padding: 0; border-left: none; align-self: center; display: flex; flex-direction: column; align-items: flex-end; }
 .hero-index { font-family: var(--display); font-size: clamp(84px, 15vh, 170px); line-height: 0.72; color: var(--accent); margin-bottom: clamp(12px, 1.9vh, 20px); }
 .hero-facts { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-strong); font-family: var(--mono); }
@@ -274,7 +288,7 @@ strong { font-weight: 600; }
 /* print */
 @media print {
   body { background: #fff; color: #000; }
-  .topbar-right, .scene-foot, .bottombar, .hero-actions { display: none !important; }
+  .topbar-right, .scene-foot, .bottombar, .title-actions, .scene-actions { display: none !important; }
   .app { padding: 0; }
   .scene { display: none !important; }
   #scene-rules { display: flex !important; }
@@ -300,7 +314,10 @@ strong { font-weight: 600; }
   .hero-title { font-size: clamp(50px, 15vw, 120px); }
   .hero-auction { font-size: 12px; margin-top: 12px; letter-spacing: 0.18em; }
   .hero-sub { font-size: clamp(14px, 3.6vw, 19px); }
-  .hero-note { font-size: 11px; margin-top: 18px; }
+  .title-actions { margin-top: 24px; gap: 12px; }
+  .stage-btn { min-height: 52px; padding: 12px 20px; font-size: 14px; }
+  .stage-btn.small { min-height: 46px; padding: 10px 16px; font-size: 13px; }
+  .rules-actions { width: 100%; justify-content: flex-start; }
   .hero-aside { display: none; }
   .round-top { grid-template-columns: 1fr; gap: 14px; }
   .round-timer-wrap { text-align: left; }

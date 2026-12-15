@@ -1,12 +1,12 @@
 # La Heista '27 — Asset Auction
 
-25 January 2027 · Thrissur, Kerala
+16 December 2026 · Thrissur, Kerala
 
 Three-page static live show app:
 
-- `index.html` — projector stage (read-only; shows title, rules, rounds, situations, mystery boxes and final standings)
+- `index.html` — projector stage (title with start button, rules, rounds, situations, mystery boxes and final standings)
 - `scoreboard.html` — vertical live scoreboard for a second screen
-- `admin.html` — simple auto-saving control room for the operator
+- `admin.html` — simple auto-saving controller for the operator's phone or laptop
 
 ## Run locally
 
@@ -14,13 +14,36 @@ Three-page static live show app:
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8080/index.html`, `/scoreboard.html` and `/admin.html` in the **same browser**.
+Then open `http://127.0.0.1:8080/index.html`, `/scoreboard.html` and `/admin.html`.
 
-## Live sync
+## Live sync (phone admin → laptop projector)
 
-All three pages share the same origin and sync live through browser `localStorage` + `storage` events. Admin writes the state; stage and scoreboard update immediately.
+All three pages keep working through browser `localStorage` for tabs on the same
+device, and also sync across devices through two free public relays, both used
+at the same time (either one working is enough):
 
-Because this is a static build, Admin, Stage and Scoreboard must be open in the same browser on the same device. For a separate phone remote controlling another laptop, a shared backend (for example Firebase) is required.
+- HiveMQ public MQTT broker over secure WebSocket (`wss://broker.hivemq.com:8884/mqtt`) with a retained state message
+- ntfy.sh topic (`laheista27-auction-v3-k7q2m9x4`) with gzip-compressed state
+
+Open `admin.html` on the phone and `index.html` / `scoreboard.html` on the
+laptop connected to the projector. The Admin header shows **Live on projector**
+when connected. Every edit bumps a revision and publishes the whole state; the
+stage and scoreboard adopt any newer revision and ignore echoes. The latest
+state is retained, so a freshly opened stage/scoreboard catches up on load.
+The title screen's **Enter the auction** and the rules screen's **Start Round 01**
+buttons update the same shared state, so the phone follows them too.
+
+This uses public relays (no sign-up), so treat the link as private to the event
+and keep the backup file nearby. If the internet drops, Admin keeps saving on
+the device and re-sends when it reconnects.
+
+## Scoring
+
+Every team starts with a score of **1,000**:
+
+- 1,000 cash and one establishment worth 1,000 (the baseline).
+- Score = cash left + resource values + asset change (current asset value − 1,000).
+- Paying the listed price for a resource moves value from cash into resources, so the total stays 1,000.
 
 ## Deploy
 

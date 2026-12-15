@@ -40,7 +40,7 @@
         pill: "READY",
         kicker: "RULES OF THE ROOM",
         title: "Scoreboard",
-        sub: "The auction starts soon."
+        sub: "Rules and prices are on the main screen."
       };
     }
     if (scene === "mystery") {
@@ -158,8 +158,14 @@
     lastRaw = rawState();
     applyTheme();
     render();
+    if (window.LHSync) LHSync.init("display");
     clearInterval(tickHandle);
     tickHandle = setInterval(tick, 300);
+    window.addEventListener("lh:state", () => {
+      lastRaw = rawState();
+      state = LH.load();
+      render();
+    });
     window.addEventListener("storage", (e) => {
       if (e.key === LH.STATE_KEY) {
         lastRaw = rawState();

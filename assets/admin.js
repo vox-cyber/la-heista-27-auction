@@ -68,9 +68,30 @@
     }, 500);
   }
 
+  function updateSyncUi(status) {
+    const el = $("syncState");
+    if (!el) return;
+    el.classList.remove("is-online", "is-connecting", "is-offline");
+    if (status === "online") {
+      el.classList.add("is-online");
+      el.textContent = "Live on projector";
+      el.title = "Connected. Changes update the projector and scoreboard on other devices.";
+    } else if (status === "connecting") {
+      el.classList.add("is-connecting");
+      el.textContent = "Connecting…";
+      el.title = "Trying to reach the projector.";
+    } else {
+      el.classList.add("is-offline");
+      el.textContent = "Offline — retrying";
+      el.title = "No connection to the projector right now. Changes stay saved on this device and are sent when it reconnects.";
+    }
+  }
+
   function persist(next, message) {
+    if (window.LHSync) next.syncRev = LHSync.nextRev(state, next.syncRev);
     state = LH.save(next);
     LH.sendCommand({ type: "reload", source: "admin" });
+    if (window.LHSync) LHSync.publish(state);
     flashSaving();
     if (message) toast(message);
     return state;
@@ -958,6 +979,17 @@
         } catch (e) {}
       }
     });
+    window.addEventListener("lh:state", (event) => {
+      if (!event.detail || !event.detail.remote) return;
+      try {
+        state = LH.load();
+        renderAll();
+      } catch (e) {}
+    });
+    if (window.LHSync) {
+      LHSync.onStatus(updateSyncUi);
+      LHSync.init("admin");
+    }
     renderAll();
     clearInterval(tickHandle);
     tickHandle = setInterval(tick, 250);

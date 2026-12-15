@@ -19,7 +19,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="meta" id="metaDate">25 JAN 2027</span>
+        <span class="meta" id="metaDate">16 DEC 2026</span>
         <span class="meta meta-dim" id="metaVenue">THRISSUR · KERALA</span>
       </div>
       <div class="topbar-center" id="metaStrap">MANAGEMENT FEST / AUCTION GAME</div>
@@ -37,7 +37,10 @@
           <h1 class="hero-title"><span id="heroFest">LA HEISTA</span> <span class="hero-edition" id="heroEdition">'27</span></h1>
           <p class="hero-auction" id="heroAuction">ASSET AUCTION</p>
           <p class="hero-sub" id="heroTagline">SIX TEAMS. THREE ROUNDS. ONE FINAL REVEAL.</p>
-          <p class="hero-note" id="heroNote">The show starts soon.</p>
+          <div class="title-actions">
+            <button class="stage-btn primary" id="beginBtn" type="button">Enter the auction <span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <button class="stage-btn ghost" id="rulesBtn" type="button">Read the rules</button>
+          </div>
         </div>
         <aside class="hero-aside">
           <div class="hero-index">01</div>
@@ -51,6 +54,10 @@
           <div>
             <p class="kicker"><span class="kicker-line"></span><span id="rulesKicker">BEFORE THE FIRST BID</span></p>
             <h2 class="scene-title" id="rulesTitle">Rules of the room</h2>
+          </div>
+          <div class="scene-actions rules-actions">
+            <button class="stage-btn ghost small" id="rulesBackBtn" type="button">Back to title</button>
+            <button class="stage-btn primary" id="startFirstBtn" type="button">Start Round 01 <span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
           </div>
         </div>
         <div class="rules-grid">
@@ -144,6 +151,7 @@
   </div>
 
   <script src="assets/seed.js"></script>
+  <script src="assets/sync.js"></script>
   <script src="assets/stage.js"></script>
 </body>
 </html>
