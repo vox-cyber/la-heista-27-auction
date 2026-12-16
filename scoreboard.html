@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/game.css?v=15">
-  <link rel="stylesheet" href="assets/scoreboard.css?v=15">
+  <link rel="stylesheet" href="assets/scoreboard.css?v=16">
   <script>
     try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
   </script>
@@ -32,11 +32,9 @@
       <div class="score-phase">
         <p class="kicker"><span class="kicker-line"></span><span id="sbPhaseKicker">LIVE STANDINGS</span></p>
         <h1 class="score-title" id="sbTitle">Scoreboard</h1>
-        <p class="score-sub" id="sbSub">Six teams · updated live</p>
       </div>
     </header>
 
-    <div class="score-winner" id="sbWinner" hidden></div>
     <main class="score-list" id="sbList" aria-live="polite"></main>
 
     <footer class="score-foot">
@@ -47,6 +45,6 @@
 
   <script src="assets/seed.js?v=15"></script>
   <script src="assets/sync.js?v=15"></script>
-  <script src="assets/scoreboard.js?v=15"></script>
+  <script src="assets/scoreboard.js?v=16"></script>
 </body>
 </html>

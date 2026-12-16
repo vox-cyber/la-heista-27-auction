@@ -21,27 +21,18 @@
 .score-phase { padding-top: 16px; }
 .score-phase .kicker { margin-bottom: 10px; }
 .score-title { font-family: var(--display); font-size: clamp(36px, 3.2vw, 64px); line-height: 0.9; letter-spacing: 0.01em; text-transform: uppercase; margin: 0; font-weight: 400; }
-.score-sub { margin: 10px 0 0; font-size: clamp(14px, 1.1vw, 19px); line-height: 1.35; color: var(--ink-soft); }
-
-.score-winner { margin: 4px 0 10px; padding: 12px 16px; border: 1px solid var(--accent); background: rgba(240, 75, 35, 0.07); font-family: var(--mono); font-size: clamp(11px, 0.9vw, 14px); font-weight: 600; letter-spacing: 0.08em; line-height: 1.5; text-transform: uppercase; color: var(--ink); }
-.score-winner strong { color: var(--accent); }
 
 .score-list { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(var(--count, 6), minmax(0, 1fr)); gap: 8px; }
-.sb-row { min-height: 0; display: grid; grid-template-columns: clamp(42px, 3.5vw, 64px) minmax(0, 1fr) auto; gap: clamp(10px, 1.2vw, 20px); align-items: center; padding: 8px 18px 8px 14px; border: 1px solid var(--line); border-left: 6px solid var(--team, var(--accent)); background: rgba(20, 17, 13, 0.025); }
+.sb-row { min-height: 0; display: grid; grid-template-columns: clamp(42px, 3.5vw, 64px) minmax(0, 1fr) auto; gap: clamp(12px, 1.4vw, 24px); align-items: center; padding: 8px 20px 8px 14px; border: 1px solid var(--line); border-left: 6px solid var(--team, var(--accent)); background: rgba(20, 17, 13, 0.025); }
 .sb-row.is-leader { border-color: rgba(240, 75, 35, 0.55); border-left-color: var(--accent); background: rgba(240, 75, 35, 0.055); }
-.sb-rank { font-family: var(--display); font-size: clamp(26px, 2.3vw, 44px); line-height: 0.9; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sb-rank { font-family: var(--display); font-size: clamp(30px, 2.7vw, 52px); line-height: 0.9; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sb-row.is-leader .sb-rank { color: var(--accent); }
-.sb-main { min-width: 0; }
-.sb-name-row { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.sb-name { font-size: clamp(22px, 2vw, 38px); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sb-move { flex: 0 0 auto; font-family: var(--mono); font-size: clamp(11px, 0.9vw, 14px); font-weight: 600; letter-spacing: 0.04em; }
-.sb-sub { margin-top: 3px; font-family: var(--mono); font-size: clamp(10px, 0.75vw, 12px); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sb-parts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; font-family: var(--mono); font-size: clamp(10px, 0.82vw, 13px); letter-spacing: 0.03em; color: var(--ink-soft); }
-.sb-parts b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.sb-total { text-align: right; }
-.sb-total-label { font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-.sb-total-num { margin-top: 2px; font-family: var(--mono); font-size: clamp(24px, 2.25vw, 42px); font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.sb-row.is-leader .sb-total-num { color: var(--accent); }
+.sb-name { min-width: 0; font-size: clamp(26px, 2.5vw, 46px); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-credits { text-align: right; line-height: 1; }
+.sb-credits-label { font-family: var(--mono); font-size: clamp(9px, 0.68vw, 11px); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.sb-credits-num { margin-top: 4px; font-family: var(--mono); font-size: clamp(24px, 2.4vw, 44px); font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.sb-row.is-leader .sb-credits-num { color: var(--accent); }
+.sb-credits-unit { margin-left: 6px; font-size: 0.42em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
 .score-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 #sbClock { font-variant-numeric: tabular-nums; }
@@ -54,29 +45,28 @@
   .score-head { padding-bottom: 8px; }
   .score-eventmeta { margin-top: 6px; padding-bottom: 8px; }
   .score-phase { padding-top: 10px; }
-  .score-sub { display: none; }
   .score-list { gap: 6px; }
   .sb-row { padding-top: 5px; padding-bottom: 5px; }
-  .sb-total-label { display: none; }
+  .sb-credits-label { display: none; }
 }
 
 @media (max-width: 900px) {
   .score-column { width: calc(100% - 28px); padding: 16px 4px 12px; }
   .score-list { flex: none; grid-template-rows: none; grid-auto-rows: auto; }
-  .sb-row { min-height: 92px; padding: 12px 12px 12px 10px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
-  .sb-name { font-size: 21px; }
-  .sb-total-num { font-size: 25px; }
-  .sb-sub { white-space: normal; line-height: 1.4; }
+  .sb-row { min-height: 86px; padding: 12px 14px 12px 10px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+  .sb-name { font-size: 23px; }
+  .sb-credits-num { font-size: 25px; }
   .score-foot { font-size: 9px; }
 }
 @media (max-width: 420px) {
   .score-eventmeta { font-size: 9px; }
   .score-phase .kicker { font-size: 10px; }
   .score-title { font-size: 38px; }
-  .sb-row { grid-template-columns: 34px minmax(0, 1fr) auto; padding-right: 10px; }
-  .sb-name { font-size: 18px; }
-  .sb-total-num { font-size: 22px; }
-  .sb-parts { font-size: 9px; gap: 2px 8px; }
+  .sb-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding-right: 10px; }
+  .sb-name { font-size: 19px; }
+  .sb-credits-label { font-size: 8px; letter-spacing: 0.1em; }
+  .sb-credits-num { font-size: 20px; }
+  .sb-credits-unit { margin-left: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

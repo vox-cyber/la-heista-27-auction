@@ -25,62 +25,10 @@
 
   function phaseInfo() {
     const scene = effectiveScene();
-    const round = LH.currentRound(state);
-    const roundPhase = state.phase.roundPhase || "intro";
-    if (scene === "standby") {
-      return {
-        pill: "READY",
-        kicker: "GET READY",
-        title: "Scoreboard",
-        sub: `${state.teams.length} teams · ${state.resources.length} resources · ${state.rounds.length} rounds`
-      };
-    }
-    if (scene === "rules") {
-      return {
-        pill: "READY",
-        kicker: "RULES OF THE ROOM",
-        title: "Scoreboard",
-        sub: "Rules and prices are on the main screen."
-      };
-    }
-    if (scene === "mystery") {
-      return {
-        pill: "LIVE",
-        kicker: "ROUND 06 · MYSTERY",
-        title: "Final stretch",
-        sub: "Mystery boxes are opening. Scores will move."
-      };
-    }
-    if (scene === "final") {
-      return {
-        pill: "FINAL",
-        kicker: "FINAL RESULT",
-        title: "Final standings",
-        sub: "The room settles. Final scores are below."
-      };
-    }
-    const n = String(round.number).padStart(2, "0");
-    if (roundPhase === "summary") {
-      return {
-        pill: "LIVE",
-        kicker: `ROUND ${n} OF ${String(state.rounds.length).padStart(2, "0")}`,
-        title: "Round summary",
-        sub: `${round.title} · standings after the situations`
-      };
-    }
-    if (roundPhase === "reveal") {
-      return {
-        pill: "LIVE",
-        kicker: `ROUND ${n} OF ${String(state.rounds.length).padStart(2, "0")}`,
-        title: "After the situations",
-        sub: `${round.title} · crisis and hike cards applied`
-      };
-    }
     return {
-      pill: "LIVE",
-      kicker: `ROUND ${n} OF ${String(state.rounds.length).padStart(2, "0")}`,
-      title: roundPhase === "live" ? "Live standings" : "Scoreboard",
-      sub: `${round.title} · ${state.timer.running ? "timer running" : "waiting for the round to start"}`
+      pill: scene === "final" ? "FINAL" : scene === "standby" ? "READY" : "LIVE",
+      kicker: scene === "final" ? "FINAL STANDINGS" : "LIVE STANDINGS",
+      title: "Scoreboard"
     };
   }
 
@@ -88,8 +36,8 @@
     applyTheme();
     const e = state.event;
     const info = phaseInfo();
-    const showMove = state.settings.showMovement !== false;
     const ranked = LH.rankedTeams(state);
+    const currency = e.currency || "pts";
 
     $("sbFest").textContent = `${(e.fest || "LA HEISTA").toUpperCase()} ${e.edition || ""}`.trim();
     $("sbDate").textContent = e.date || "";
@@ -98,49 +46,20 @@
     $("sbPill").classList.toggle("is-final", info.pill === "FINAL");
     $("sbPhaseKicker").textContent = info.kicker;
     $("sbTitle").textContent = info.title;
-    $("sbSub").textContent = info.sub;
     $("sbFoot").textContent = `${(e.fest || "LA HEISTA").toUpperCase()} ${e.edition || ""} · UPDATES LIVE`.trim();
     $("sbClock").textContent = LH.formatClock(new Date());
 
-    const isFinal = effectiveScene() === "final";
-    const winnerBox = $("sbWinner");
-    winnerBox.hidden = !isFinal;
-    if (isFinal && ranked[0]) {
-      const w = ranked[0];
-      winnerBox.innerHTML = `<strong>Winner</strong> · ${LH.esc(w.name)} · ${LH.money(w.total)} ${LH.esc(e.currency || "pts")} &nbsp;·&nbsp; Asset ${LH.money(w.establishmentAsset)} · Resources ${LH.money(w.resourceValue)} · Cash ${LH.money(w.cash)}`;
-    } else {
-      winnerBox.innerHTML = "";
-    }
-
     const list = $("sbList");
     list.style.setProperty("--count", String(Math.max(1, ranked.length)));
-    list.innerHTML = ranked.map((t) => {
-      const mv = LH.movement(t, t.rank);
-      const mvCls = mv.dir === "up" ? "move-up" : mv.dir === "down" ? "move-down" : "move-same";
-      const box = state.boxes.find((b) => b.id === state.boxAssignments[t.id]);
-      const rev = state.revealed[t.id];
-      const boxText = rev && box ? `Box ${box.id} ${LH.boxLabel(box)}` : "";
-      return `
+    list.innerHTML = ranked.map((t) => `
         <div class="sb-row ${t.rank === 1 ? "is-leader" : ""}" style="--team:${LH.esc(t.color)}">
           <div class="sb-rank">${String(t.rank).padStart(2, "0")}</div>
-          <div class="sb-main">
-            <div class="sb-name-row">
-              <span class="sb-name">${LH.esc(t.name)}</span>
-              ${showMove ? `<span class="sb-move ${mvCls}">${mv.label}</span>` : ""}
-            </div>
-            <div class="sb-sub">${LH.esc(t.establishment || "No establishment")} · ${t.resources.length}/${state.settings.maxResources} resources${boxText ? " · " + LH.esc(boxText) : ""}</div>
-            <div class="sb-parts">
-              <span>Asset <b>${LH.money(t.establishmentAsset)}</b></span>
-              <span>Resources <b>${LH.money(t.resourceValue)}</b></span>
-              <span>Cash <b>${LH.money(t.cash)}</b></span>
-            </div>
+          <div class="sb-name">${LH.esc(t.name)}</div>
+          <div class="sb-credits">
+            <div class="sb-credits-label">Credits left</div>
+            <div class="sb-credits-num">${LH.money(t.cash)}<span class="sb-credits-unit">${LH.esc(currency)}</span></div>
           </div>
-          <div class="sb-total">
-            <div class="sb-total-label">Total</div>
-            <div class="sb-total-num">${LH.money(t.total)}</div>
-          </div>
-        </div>`;
-    }).join("");
+        </div>`).join("");
   }
 
   function tick() {
