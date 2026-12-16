@@ -1,11 +1,10 @@
-/* La Heista '27 — scoreboard control dashboard. Edits only the manual team order. */
+/* La Heista '27 — scoreboard positions dashboard. Edits only the manual team order. */
 (() => {
   "use strict";
 
   const LH = window.LH;
   const $ = (id) => document.getElementById(id);
   const q = (sel, root = document) => root.querySelector(sel);
-  const qa = (sel, root = document) => [...root.querySelectorAll(sel)];
   const pad2 = (n) => String(n).padStart(2, "0");
   const attr = (v) => (window.CSS && CSS.escape ? CSS.escape(String(v)) : String(v).replace(/["\\]/g, "\\$&"));
 
@@ -22,13 +21,13 @@
   let state = LH.load();
   let draft = orderIds(state);
   let ready = hasLocalState() || !window.LHSync;
-  let dirty = false;
-  let savingNow = false;
-  let draggedId = null;
-  let readyTimer = null;
+  let pending = false;
+  let pendingTimer = null;
   let toastTimer = null;
   let savedTimer = null;
+  let readyTimer = null;
   let tickHandle = null;
+  let listSig = "";
 
   /* ---------- small helpers ---------- */
 
@@ -45,11 +44,38 @@
     toastTimer = setTimeout(() => { el.className = "admin-toast"; }, 3200);
   }
 
-  function updateHeader() {
-    const line = $("scoresEventLine");
-    if (line) line.textContent = `${state.event.fest || "La Heista"} ${state.event.edition || ""}`.trim();
-    const clk = $("scoresClock");
-    if (clk) clk.textContent = LH.formatClock(new Date());
+  function markSavedNow() {
+    clearTimeout(savedTimer);
+    savedTimer = null;
+    if (pending) return;
+    const el = $("saveState");
+    if (!el) return;
+    el.textContent = "All changes saved";
+    el.classList.remove("is-saving");
+  }
+
+  function flashSaving() {
+    const el = $("saveState");
+    if (!el) return;
+    el.textContent = "Saving…";
+    el.classList.add("is-saving");
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => {
+      savedTimer = null;
+      if (!pending) {
+        el.textContent = "All changes saved";
+        el.classList.remove("is-saving");
+      }
+    }, 450);
+  }
+
+  function showLoadingUi() {
+    const el = $("saveState");
+    if (el) {
+      el.textContent = "Loading latest…";
+      el.classList.add("is-saving");
+    }
+    document.body.classList.add("is-loading");
   }
 
   function updateSyncUi(status) {
@@ -58,8 +84,8 @@
     el.classList.remove("is-online", "is-connecting", "is-offline");
     if (status === "online") {
       el.classList.add("is-online");
-      el.textContent = "Synced live";
-      el.title = "Connected. Publishing updates the scoreboard on every device.";
+      el.textContent = "Live on scoreboard";
+      el.title = "Connected. Position changes update the scoreboard on other devices.";
       if (!ready && window.LHSync) {
         clearTimeout(readyTimer);
         readyTimer = setTimeout(unlockWhenReady, 900);
@@ -71,260 +97,244 @@
     } else {
       el.classList.add("is-offline");
       el.textContent = "Offline — retrying";
-      el.title = "No connection right now. Positions stay on this device until it reconnects.";
+      el.title = "No connection right now. Changes stay saved on this device and are sent when it reconnects.";
       if (!ready) unlockWhenReady();
     }
   }
 
   function unlockWhenReady() {
-    clearTimeout(readyTimer);
-    document.body.classList.remove("is-loading");
     if (ready) return;
     ready = true;
-    render();
+    clearTimeout(readyTimer);
+    readyTimer = null;
+    document.body.classList.remove("is-loading");
+    syncDom();
+    markSavedNow();
   }
 
-  /* ---------- draft + rendering ---------- */
-
-  function syncDraftWithTeams() {
-    const known = new Set(state.teams.map((t) => t.id));
-    const next = [];
-    const seen = new Set();
-    draft.forEach((id) => {
-      if (known.has(id) && !seen.has(id)) { seen.add(id); next.push(id); }
-    });
-    state.teams.forEach((t) => {
-      if (!seen.has(t.id)) { seen.add(t.id); next.push(t.id); }
-    });
-    draft = next;
+  function updateHeader() {
+    const line = $("scoresEventLine");
+    if (line) line.textContent = `${state.event.fest || "La Heista"} ${state.event.edition || ""}`.trim();
+    const clk = $("scoresClock");
+    if (clk) clk.textContent = LH.formatClock(new Date());
   }
 
-  function paintStatus() {
-    dirty = !sameOrder(draft, orderIds(state));
+  /* ---------- rendering ---------- */
 
-    const dirtyEl = $("dirtyState");
-    if (dirtyEl) {
-      dirtyEl.className = "scores-dirty " + (!ready ? "" : dirty ? "is-dirty" : "is-clean");
-      dirtyEl.textContent = !ready
-        ? "Loading latest…"
-        : dirty
-          ? "Unsaved order — press Publish to update the scoreboard."
-          : "Published — live on the scoreboard.";
-    }
-
-    const publishBtn = $("publishBtn");
-    if (publishBtn) {
-      publishBtn.disabled = !ready || !dirty;
-      publishBtn.textContent = dirty ? "Publish to scoreboard" : "Published";
-    }
-
-    const discardBtn = $("discardBtn");
-    if (discardBtn) {
-      discardBtn.hidden = !dirty;
-      discardBtn.disabled = !ready;
-    }
-
-    const saveEl = $("saveState");
-    if (saveEl) {
-      saveEl.textContent = !ready ? "Loading latest…" : savingNow ? "Saving…" : dirty ? "Unsaved changes" : "Published";
-      saveEl.classList.toggle("is-saving", !ready || savingNow || dirty);
-    }
+  function teamSig() {
+    return state.teams.map((t) => [t.id, t.name, t.short || "", t.color || ""].join("~")).join("|");
   }
 
   function rowHtml(team, index, total) {
     const id = attr(team.id);
     const name = LH.esc(team.name);
-    return `<div class="score-row ${index === 0 ? "is-leader" : ""}" data-team-id="${id}" style="--team:${LH.esc(team.color)}">
-      <div class="score-rank" aria-label="Position ${index + 1}">${pad2(index + 1)}</div>
-      <div class="score-team"><div class="score-team-name">${name}</div></div>
-      <span class="score-drag" draggable="true" aria-hidden="true" title="Drag to reorder">&#8942;&#8942;</span>
-      <div class="score-moves">
-        <button class="score-move" type="button" data-move="up" data-team-id="${id}" aria-label="Move ${name} up" ${!ready || index === 0 ? "disabled" : ""}><span aria-hidden="true">&#9650;</span><span class="move-word">Up</span></button>
-        <button class="score-move" type="button" data-move="down" data-team-id="${id}" aria-label="Move ${name} down" ${!ready || index === total - 1 ? "disabled" : ""}><span aria-hidden="true">&#9660;</span><span class="move-word">Down</span></button>
+    const short = team.short ? `${LH.esc(team.short)} &middot; ` : "";
+    return `<div class="score-row ${index === 0 ? "is-leader" : ""}" role="listitem" data-score-row="${id}" style="--team:${LH.esc(team.color)}">
+      <div class="score-team">
+        <span class="team-dot" aria-hidden="true"></span>
+        <div class="score-team-text">
+          <div class="score-team-name">${name}</div>
+          <div class="score-team-sub">${short}<span data-rank-label="${id}">Rank ${pad2(index + 1)}</span></div>
+        </div>
       </div>
+      <label class="score-pos">
+        <span class="score-pos-label" aria-hidden="true">Position</span>
+        <span class="score-input-wrap">
+          <input class="score-input" id="pos-${id}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-position-input="${id}" value="${index + 1}" aria-label="Position for ${name}" ${ready ? "" : "disabled"}>
+          <span class="score-unit" aria-hidden="true">of ${total}</span>
+        </span>
+      </label>
     </div>`;
   }
 
-  function render(focus) {
-    syncDraftWithTeams();
-    applyTheme();
-    updateHeader();
-
-    const byId = new Map(state.teams.map((t) => [t.id, t]));
-    const rows = draft.map((id) => byId.get(id)).filter(Boolean);
-    const list = $("scoresList");
-    if (list) list.innerHTML = rows.map((team, i) => rowHtml(team, i, rows.length)).join("");
-    const countEl = $("scoresCount");
-    if (countEl) countEl.textContent = `${rows.length} team${rows.length === 1 ? "" : "s"}`;
-
-    paintStatus();
-
-    if (focus && focus.teamId && list) {
-      const exact = q(`[data-team-id="${attr(focus.teamId)}"] [data-move="${focus.move}"]`, list);
-      const btn = exact && !exact.disabled ? exact : q(`[data-team-id="${attr(focus.teamId)}"] [data-move]:not(:disabled)`, list);
-      if (btn) btn.focus({ preventScroll: true });
-    }
-  }
-
-  /* ---------- reordering ---------- */
-
-  function moveBy(teamId, direction) {
-    const index = draft.indexOf(teamId);
-    const target = index + (direction === "up" ? -1 : 1);
-    if (index < 0 || target < 0 || target >= draft.length) return;
-    const tmp = draft[index];
-    draft[index] = draft[target];
-    draft[target] = tmp;
-    render({ teamId, move: direction });
-  }
-
-  function moveToIndex(teamId, targetIndex) {
-    const from = draft.indexOf(teamId);
-    if (from < 0) return false;
-    const to = Math.max(0, Math.min(draft.length - 1, targetIndex));
-    if (from === to) return false;
-    draft.splice(from, 1);
-    draft.splice(to, 0, teamId);
-    return true;
-  }
-
-  function onClick(event) {
-    const btn = event.target.closest("[data-move]");
-    if (!btn || !ready) return;
-    moveBy(btn.dataset.teamId, btn.dataset.move);
-  }
-
-  function cleanupDrag() {
-    draggedId = null;
+  function renderList() {
     const list = $("scoresList");
     if (!list) return;
-    qa(".score-row.is-dragging, .score-row.is-dragover", list).forEach((el) => {
-      el.classList.remove("is-dragging", "is-dragover");
-    });
-  }
-
-  function onDragStart(event) {
-    if (!ready) { event.preventDefault(); return; }
-    const handle = event.target.closest(".score-drag");
-    if (!handle) { event.preventDefault(); return; }
-    const row = handle.closest(".score-row");
-    if (!row) return;
-    draggedId = row.dataset.teamId;
-    row.classList.add("is-dragging");
-    if (event.dataTransfer) {
-      event.dataTransfer.effectAllowed = "move";
-      try { event.dataTransfer.setData("text/plain", draggedId); } catch (e) {}
+    const sig = teamSig();
+    if (sig !== listSig) {
+      const rows = state.teams.filter((t) => draft.includes(t.id));
+      list.innerHTML = rows.map((t) => rowHtml(t, Math.max(0, draft.indexOf(t.id)), rows.length)).join("");
+      listSig = sig;
     }
+    const countEl = $("scoresCount");
+    if (countEl) countEl.textContent = `${draft.length} team${draft.length === 1 ? "" : "s"}`;
   }
 
-  function onDragOver(event) {
-    if (!draggedId || !ready) return;
-    const row = event.target.closest(".score-row");
+  function syncDom(includeActive = false) {
     const list = $("scoresList");
-    if (!row || !list) return;
-    event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-    qa(".score-row.is-dragover", list).forEach((el) => { if (el !== row) el.classList.remove("is-dragover"); });
-    if (row.dataset.teamId !== draggedId) row.classList.add("is-dragover");
+    if (!list) return;
+    const byId = new Map(state.teams.map((t) => [t.id, t]));
+    draft.forEach((id, index) => {
+      const row = q(`[data-score-row="${attr(id)}"]`, list);
+      if (!row) return;
+      row.classList.toggle("is-leader", index === 0);
+      const rank = q(`[data-rank-label="${attr(id)}"]`, row);
+      if (rank) rank.textContent = `Rank ${pad2(index + 1)}`;
+      const unit = q(".score-unit", row);
+      if (unit) unit.textContent = `of ${draft.length}`;
+      const input = q("[data-position-input]", row);
+      if (input) {
+        const team = byId.get(id);
+        input.disabled = !ready;
+        if (team) input.setAttribute("aria-label", `Position for ${team.name}`);
+        if (includeActive || input !== document.activeElement) input.value = String(index + 1);
+      }
+    });
+    updateHeader();
   }
 
-  function onDragLeave(event) {
-    const row = event.target.closest(".score-row");
-    if (row) row.classList.remove("is-dragover");
-  }
+  /* ---------- editing positions ---------- */
 
-  function onDrop(event) {
-    if (!draggedId || !ready) { cleanupDrag(); return; }
-    const row = event.target.closest(".score-row");
-    if (!row) { cleanupDrag(); return; }
-    event.preventDefault();
-    const sourceId = draggedId;
-    const targetId = row.dataset.teamId;
-    cleanupDrag();
-    if (!targetId || targetId === sourceId) return;
-    const targetIndex = draft.indexOf(targetId);
-    if (targetIndex < 0) return;
-    if (moveToIndex(sourceId, targetIndex)) render();
-  }
-
-  /* ---------- publish / discard ---------- */
-
-  function flashSaving() {
+  function queueSave() {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+    if (sameOrder(draft, orderIds(state))) {
+      pending = false;
+      markSavedNow();
+      return;
+    }
+    pending = true;
     clearTimeout(savedTimer);
-    savedTimer = setTimeout(() => {
-      savingNow = false;
-      paintStatus();
-    }, 550);
+    savedTimer = null;
+    const el = $("saveState");
+    if (el) {
+      el.textContent = "Saving…";
+      el.classList.add("is-saving");
+    }
+    pendingTimer = setTimeout(() => {
+      pendingTimer = null;
+      flushPending();
+    }, 400);
   }
 
-  function publishOrder() {
-    if (!ready) return;
-    syncDraftWithTeams();
-    if (sameOrder(draft, orderIds(state))) { paintStatus(); return; }
-
+  function flushPending() {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+    if (!pending) return;
+    if (sameOrder(draft, orderIds(state))) {
+      pending = false;
+      markSavedNow();
+      return;
+    }
+    pending = false;
     const next = LH.clone(state);
     next.scoreboardOrder = draft.slice();
     if (window.LHSync) next.syncRev = LHSync.nextRev(state, next.syncRev);
     else next.syncRev = Math.max(Date.now(), LH.num(next.syncRev, 0) + 1);
-
     state = LH.save(next);
+    draft = orderIds(state);
     LH.sendCommand({ type: "reload", source: "scores" });
     if (window.LHSync) LHSync.publish(state);
-
-    draft = orderIds(state);
-    savingNow = true;
-    render();
     flashSaving();
-    toast("Scoreboard positions published.");
+    syncDom();
   }
 
-  function discardDraft() {
-    if (!ready) return;
-    draft = orderIds(state);
-    render();
-    toast("Unpublished position changes discarded.");
+  function setTeamPosition(teamId, position) {
+    const from = draft.indexOf(teamId);
+    if (from < 0) return;
+    const to = Math.max(0, Math.min(draft.length - 1, position - 1));
+    if (from !== to) {
+      const otherId = draft[to];
+      draft[to] = teamId;
+      draft[from] = otherId;
+    }
+    syncDom();
+    queueSave();
+  }
+
+  function onFocusIn(event) {
+    const el = event.target.closest("[data-position-input]");
+    if (!el) return;
+    setTimeout(() => {
+      if (document.activeElement === el) {
+        try { el.select(); } catch (e) {}
+      }
+    }, 0);
+  }
+
+  function onInput(event) {
+    const el = event.target.closest("[data-position-input]");
+    if (!el || !ready) return;
+    const teamId = el.dataset.positionInput;
+    const digits = String(el.value || "").replace(/\D/g, "");
+    el.classList.remove("is-invalid");
+    if (!digits) {
+      el.value = "";
+      return;
+    }
+    const total = draft.length;
+    const digit = digits.slice(-1);
+    const pos = parseInt(digit, 10);
+    if (pos >= 1 && pos <= total) {
+      el.value = digit;
+      setTeamPosition(teamId, pos);
+      return;
+    }
+    const current = draft.indexOf(teamId) + 1;
+    el.value = current > 0 ? String(current) : "";
+    el.classList.add("is-invalid");
+    toast(`Enter a position from 1 to ${total}.`, true);
+    try { el.select(); } catch (e) {}
+  }
+
+  function onFocusOut(event) {
+    const el = event.target.closest("[data-position-input]");
+    if (!el) return;
+    const teamId = el.dataset.positionInput;
+    const pos = draft.indexOf(teamId) + 1;
+    el.classList.remove("is-invalid");
+    if (pos > 0) el.value = String(pos);
+    if (pending) flushPending();
+  }
+
+  function onKeyDown(event) {
+    const el = event.target.closest("[data-position-input]");
+    if (!el) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      el.blur();
+    }
   }
 
   /* ---------- sync + init ---------- */
 
-  function reloadFromStore(remote) {
-    const hadDirty = dirty;
+  function reloadFromStore() {
     state = LH.load();
-    if (!hadDirty) draft = orderIds(state);
-    render();
-    if (!ready) unlockWhenReady();
-    if (remote && hadDirty) toast("Live data updated. Your position changes are still unpublished.");
+    if (!pending) draft = orderIds(state);
+    applyTheme();
+    renderList();
+    syncDom(!pending);
   }
 
   function init() {
     applyTheme();
     if (!ready) {
-      document.body.classList.add("is-loading");
+      showLoadingUi();
       readyTimer = setTimeout(unlockWhenReady, 3000);
     }
-    render();
+    renderList();
+    syncDom();
 
-    const list = $("scoresList");
-    if (list) {
-      list.addEventListener("click", onClick);
-      list.addEventListener("dragstart", onDragStart);
-      list.addEventListener("dragover", onDragOver);
-      list.addEventListener("dragleave", onDragLeave);
-      list.addEventListener("drop", onDrop);
-      list.addEventListener("dragend", cleanupDrag);
+    const main = $("scoresMain");
+    if (main) {
+      main.addEventListener("input", onInput);
+      main.addEventListener("focusin", onFocusIn);
+      main.addEventListener("focusout", onFocusOut);
+      main.addEventListener("keydown", onKeyDown);
     }
-    const publishBtn = $("publishBtn");
-    if (publishBtn) publishBtn.addEventListener("click", publishOrder);
-    const discardBtn = $("discardBtn");
-    if (discardBtn) discardBtn.addEventListener("click", discardDraft);
 
     window.addEventListener("lh:state", (event) => {
       if (!event.detail || !event.detail.remote) return;
-      reloadFromStore(true);
+      reloadFromStore();
+      if (!ready) unlockWhenReady();
     });
     window.addEventListener("storage", (event) => {
       if (event.key === LH.THEME_KEY) { applyTheme(); return; }
-      if (event.key === LH.STATE_KEY && event.newValue) reloadFromStore(false);
+      if (event.key === LH.STATE_KEY && event.newValue) reloadFromStore();
+    });
+    window.addEventListener("pagehide", flushPending);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushPending();
     });
 
     if (window.LHSync) {
@@ -335,7 +345,10 @@
     }
 
     clearInterval(tickHandle);
-    tickHandle = setInterval(updateHeader, 1000);
+    tickHandle = setInterval(() => {
+      const clk = $("scoresClock");
+      if (clk) clk.textContent = LH.formatClock(new Date());
+    }, 1000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

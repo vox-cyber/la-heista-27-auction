@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3eee3">
-  <title>La Heista '27 — Scoreboard Control</title>
-  <meta name="description" content="Manually set and publish the La Heista '27 team positions for the scoreboard.">
+  <title>La Heista '27 — Scoreboard Positions</title>
+  <meta name="description" content="Enter each La Heista '27 team's position on the scoreboard.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314110d'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%23f04b23'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='28' font-weight='900' text-anchor='middle' fill='%2314110d'%3ELH%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/game.css?v=17">
   <link rel="stylesheet" href="assets/admin.css?v=17">
-  <link rel="stylesheet" href="assets/scores.css?v=17">
+  <link rel="stylesheet" href="assets/scores.css?v=18">
   <script>
     try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
   </script>
@@ -22,16 +22,16 @@
         <div class="admin-brand">
           <span class="brand-mark" aria-hidden="true"></span>
           <div>
-            <div class="admin-title">Scoreboard control</div>
+            <div class="admin-title">Scoreboard positions</div>
             <div class="admin-sub" id="scoresEventLine">La Heista '27</div>
           </div>
         </div>
         <div class="admin-status">
           <div class="sync-pill is-connecting" id="syncState" role="status" aria-live="polite">Connecting…</div>
-          <div class="save-state" id="saveState" role="status" aria-live="polite">Published</div>
+          <div class="save-state" id="saveState" role="status" aria-live="polite">All changes saved</div>
         </div>
       </div>
-      <p class="admin-intro">Set the team positions from 1st to 6th, then publish. The scoreboard shows only rank, team name and credits left.</p>
+      <p class="admin-intro">Enter each team's position from 1 to 6. It saves by itself and sends the new order to the scoreboard.</p>
       <div class="scores-nav">
         <a class="scores-link" href="scoreboard.html" target="_blank" rel="noopener">Open scoreboard &nearr;</a>
         <a class="scores-link" href="admin.html">Open Show Admin &rarr;</a>
@@ -39,32 +39,22 @@
     </header>
 
     <main class="scores-main" id="scoresMain">
+      <p class="scores-hint" id="scoresHint">Type the position number next to each team. <strong>1</strong> is the top of the scoreboard and <strong>6</strong> is the bottom. If another team already has that position, the two teams swap places. There is no Save button to press.</p>
       <noscript><p class="scores-noscript">This page needs JavaScript to set the scoreboard positions.</p></noscript>
+
       <section class="scores-card" aria-labelledby="scoresHeading">
         <div class="scores-card-head">
-          <div>
-            <h2 class="scores-heading" id="scoresHeading">Positions 1 to 6</h2>
-            <p class="scores-help" id="scoresHelp">Use the arrow buttons or drag the handle to reorder teams. Press Publish to update the scoreboard.</p>
-          </div>
+          <h2 class="scores-heading" id="scoresHeading">Team positions</h2>
           <span class="scores-count" id="scoresCount">6 teams</span>
         </div>
-
-        <div class="scores-list" id="scoresList"></div>
-
-        <div class="scores-status-row">
-          <p class="scores-dirty" id="dirtyState" role="status" aria-live="polite">Loading latest…</p>
-          <div class="scores-actions">
-            <button class="big-btn soft" id="discardBtn" type="button" hidden>Discard changes</button>
-            <button class="big-btn primary" id="publishBtn" type="button" disabled>Publish to scoreboard</button>
-          </div>
-        </div>
+        <div class="scores-list" id="scoresList" role="list"></div>
       </section>
 
-      <p class="scores-foot-note">The scoreboard shows <strong>rank, team name and credits left</strong> only. Publishing positions does not change cash, assets, resources or round scores.</p>
+      <p class="scores-foot-note">Only the scoreboard order changes. Team credits, assets, resources and scores are not touched.</p>
     </main>
 
     <footer class="admin-footer">
-      <span>Positions go live when you press Publish.</span>
+      <span>Positions save by themselves.</span>
       <span id="scoresClock">--:--</span>
     </footer>
   </div>
@@ -73,6 +63,6 @@
 
   <script src="assets/seed.js?v=17"></script>
   <script src="assets/sync.js?v=17"></script>
-  <script src="assets/scores.js?v=17"></script>
+  <script src="assets/scores.js?v=18"></script>
 </body>
 </html>
