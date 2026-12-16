@@ -93,12 +93,12 @@ window.LH = (() => {
       { id: "res-med-assist", name: "Medical Assistance", price: 90, stock: 1, sold: 0 }
     ],
     teams: [
-      { id: "t-01", name: "Team Ace",   short: "ACE", color: "#6fa8dc", establishment: "Hotel & Restaurant", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
-      { id: "t-02", name: "Team Blaze", short: "BLZ", color: "#e0a458", establishment: "Air Force",           establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
-      { id: "t-03", name: "Team Storm", short: "STM", color: "#9db4c0", establishment: "Open Lot",            establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "Assign establishment before Round 1" },
-      { id: "t-04", name: "Team Alpha", short: "ALP", color: "#e2606b", establishment: "Hospital",            establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
-      { id: "t-05", name: "Team Nova",  short: "NOV", color: "#7fb069", establishment: "Police Station",      establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
-      { id: "t-06", name: "Team Spark", short: "SPK", color: "#f4d35e", establishment: "Garage",              establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" }
+      { id: "t-01", name: "Team Ace",   short: "ACE", color: "#6fa8dc", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-02", name: "Team Blaze", short: "BLZ", color: "#e0a458", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-03", name: "Team Storm", short: "STM", color: "#9db4c0", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-04", name: "Team Alpha", short: "ALP", color: "#e2606b", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-05", name: "Team Nova",  short: "NOV", color: "#7fb069", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-06", name: "Team Spark", short: "SPK", color: "#f4d35e", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" }
     ],
     rounds: [
       { id:"r1", number:1, type:"buy",   title:"Buy Round",   kicker:"The opening bid",  description:"Buy resources through bidding, within the team budget and purchase limit.", minutes:10, status:"upcoming",
