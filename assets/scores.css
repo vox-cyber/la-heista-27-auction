@@ -1,0 +1,73 @@
+/* La Heista '27 — scoreboard control dashboard (manual team positions only) */
+.scores-app { max-width: 880px; }
+.scores-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.scores-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--a-line-strong); border-radius: 999px; background: var(--a-card); color: var(--a-ink); font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.scores-link:hover { border-color: var(--a-accent); color: var(--a-accent); }
+.scores-link:focus-visible { outline: 3px solid var(--a-accent); outline-offset: 2px; }
+
+.scores-main { padding-top: 16px; }
+.scores-noscript { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--a-warn-bg); color: var(--a-warn); font-size: 16px; line-height: 1.45; }
+.scores-card { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 18px; padding: clamp(14px, 2vw, 22px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.025); }
+.scores-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.scores-heading { margin: 0; font-size: clamp(22px, 2.8vw, 27px); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.scores-help { margin: 6px 0 0; max-width: 600px; font-size: 15px; line-height: 1.45; color: var(--a-muted); }
+.scores-count { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-card-2); color: var(--a-muted); font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
+
+.scores-list { display: grid; gap: 10px; }
+.score-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 14px 12px 22px; border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-card-2); overflow: hidden; transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease, opacity 140ms ease; }
+.score-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--team, var(--a-accent)); }
+.score-row.is-leader { border-color: rgba(198, 63, 19, 0.5); background: var(--a-accent-soft); }
+:root[data-theme="dark"] .score-row.is-leader { border-color: rgba(255, 122, 77, 0.55); }
+.score-row.is-dragging { opacity: 0.45; }
+.score-row.is-dragover { border-color: var(--a-accent); box-shadow: 0 0 0 3px var(--a-accent-soft); }
+.score-rank { min-width: 2.1ch; text-align: center; font-family: var(--mono); font-size: clamp(28px, 4vw, 36px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--a-muted); font-variant-numeric: tabular-nums; }
+.score-row.is-leader .score-rank { color: var(--a-accent); }
+.score-team { min-width: 0; }
+.score-team-name { font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.score-drag { display: inline-grid; place-items: center; width: 42px; height: 46px; border: 1px dashed var(--a-line-strong); border-radius: 10px; color: var(--a-muted); font-family: var(--mono); font-size: 19px; font-weight: 600; line-height: 1; letter-spacing: -0.1em; cursor: grab; user-select: none; -webkit-user-select: none; }
+.score-drag:hover { border-color: var(--a-accent); color: var(--a-accent); }
+.score-drag:active { cursor: grabbing; }
+.score-moves { display: flex; align-items: center; gap: 8px; }
+.score-move { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 62px; min-height: 50px; padding: 8px 12px; border: 2px solid var(--a-line-strong); border-radius: 12px; background: var(--a-card); color: var(--a-ink); font-family: var(--sans); font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 140ms ease; }
+.score-move:hover:not(:disabled) { border-color: var(--a-accent); color: var(--a-accent); }
+.score-move:active:not(:disabled) { transform: translateY(1px); }
+.score-move:focus-visible { outline: 3px solid var(--a-accent); outline-offset: 2px; }
+.score-move:disabled { opacity: 0.35; cursor: not-allowed; }
+.move-word { font-size: 15px; }
+
+.scores-status-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--a-line); }
+.scores-dirty { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 600; line-height: 1.45; letter-spacing: 0.01em; color: var(--a-muted); }
+.scores-dirty.is-clean { color: var(--a-good); }
+.scores-dirty.is-dirty { color: var(--a-warn); }
+.scores-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; }
+.scores-actions .big-btn { flex: 0 1 auto; min-width: 190px; }
+.scores-actions #publishBtn { min-width: 250px; }
+.scores-foot-note { margin: 16px 0 0; max-width: 760px; font-size: 15px; line-height: 1.5; color: var(--a-muted); }
+.scores-foot-note strong { color: var(--a-soft); }
+.scores-body.is-loading .scores-list, .scores-body.is-loading .scores-actions { opacity: 0.72; }
+
+@media (max-width: 680px) {
+  .scores-nav { align-items: stretch; }
+  .scores-link { flex: 1 1 auto; }
+  .score-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 12px 10px 12px 17px; }
+  .score-drag { display: none; }
+  .score-move { min-width: 46px; min-height: 50px; padding: 8px 10px; }
+  .move-word { display: none; }
+  .scores-status-row { align-items: stretch; }
+  .scores-actions { width: 100%; margin-left: 0; }
+  .scores-actions .big-btn, .scores-actions #publishBtn { flex: 1 1 auto; min-width: 0; }
+  #discardBtn { flex: 0 1 auto; }
+}
+@media (max-width: 420px) {
+  .scores-card-head { flex-wrap: wrap; }
+  .score-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; padding-right: 8px; }
+  .score-rank { font-size: 25px; }
+  .score-team-name { font-size: 18px; }
+  .score-move { min-width: 42px; min-height: 48px; padding: 8px; }
+  .score-moves { gap: 6px; }
+  .scores-actions .big-btn, .scores-actions #publishBtn { flex: 1 1 100%; }
+  #discardBtn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-row, .score-move { transition: none; }
+}

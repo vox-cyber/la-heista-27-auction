@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eee3">
+  <title>La Heista '27 — Scoreboard Control</title>
+  <meta name="description" content="Manually set and publish the La Heista '27 team positions for the scoreboard.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314110d'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%23f04b23'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='28' font-weight='900' text-anchor='middle' fill='%2314110d'%3ELH%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/game.css?v=17">
+  <link rel="stylesheet" href="assets/admin.css?v=17">
+  <link rel="stylesheet" href="assets/scores.css?v=17">
+  <script>
+    try { var t = localStorage.getItem("lh27_game_theme"); if (t==="dark"||t==="light") document.documentElement.dataset.theme=t; } catch(e){}
+  </script>
+</head>
+<body class="admin-body scores-body">
+  <div class="admin-app scores-app">
+    <header class="admin-header">
+      <div class="admin-header-main">
+        <div class="admin-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <div class="admin-title">Scoreboard control</div>
+            <div class="admin-sub" id="scoresEventLine">La Heista '27</div>
+          </div>
+        </div>
+        <div class="admin-status">
+          <div class="sync-pill is-connecting" id="syncState" role="status" aria-live="polite">Connecting…</div>
+          <div class="save-state" id="saveState" role="status" aria-live="polite">Published</div>
+        </div>
+      </div>
+      <p class="admin-intro">Set the team positions from 1st to 6th, then publish. The scoreboard shows only rank, team name and credits left.</p>
+      <div class="scores-nav">
+        <a class="scores-link" href="scoreboard.html" target="_blank" rel="noopener">Open scoreboard &nearr;</a>
+        <a class="scores-link" href="admin.html">Open Show Admin &rarr;</a>
+      </div>
+    </header>
+
+    <main class="scores-main" id="scoresMain">
+      <noscript><p class="scores-noscript">This page needs JavaScript to set the scoreboard positions.</p></noscript>
+      <section class="scores-card" aria-labelledby="scoresHeading">
+        <div class="scores-card-head">
+          <div>
+            <h2 class="scores-heading" id="scoresHeading">Positions 1 to 6</h2>
+            <p class="scores-help" id="scoresHelp">Use the arrow buttons or drag the handle to reorder teams. Press Publish to update the scoreboard.</p>
+          </div>
+          <span class="scores-count" id="scoresCount">6 teams</span>
+        </div>
+
+        <div class="scores-list" id="scoresList"></div>
+
+        <div class="scores-status-row">
+          <p class="scores-dirty" id="dirtyState" role="status" aria-live="polite">Loading latest…</p>
+          <div class="scores-actions">
+            <button class="big-btn soft" id="discardBtn" type="button" hidden>Discard changes</button>
+            <button class="big-btn primary" id="publishBtn" type="button" disabled>Publish to scoreboard</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="scores-foot-note">The scoreboard shows <strong>rank, team name and credits left</strong> only. Publishing positions does not change cash, assets, resources or round scores.</p>
+    </main>
+
+    <footer class="admin-footer">
+      <span>Positions go live when you press Publish.</span>
+      <span id="scoresClock">--:--</span>
+    </footer>
+  </div>
+
+  <div class="admin-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/seed.js?v=17"></script>
+  <script src="assets/sync.js?v=17"></script>
+  <script src="assets/scores.js?v=17"></script>
+</body>
+</html>

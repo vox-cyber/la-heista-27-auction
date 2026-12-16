@@ -36,7 +36,7 @@
     applyTheme();
     const e = state.event;
     const info = phaseInfo();
-    const ranked = LH.rankedTeams(state);
+    const ordered = LH.scoreboardTeams(state);
     const currency = e.currency || "pts";
 
     $("sbFest").textContent = `${(e.fest || "LA HEISTA").toUpperCase()} ${e.edition || ""}`.trim();
@@ -50,16 +50,19 @@
     $("sbClock").textContent = LH.formatClock(new Date());
 
     const list = $("sbList");
-    list.style.setProperty("--count", String(Math.max(1, ranked.length)));
-    list.innerHTML = ranked.map((t) => `
-        <div class="sb-row ${t.rank === 1 ? "is-leader" : ""}" style="--team:${LH.esc(t.color)}">
-          <div class="sb-rank">${String(t.rank).padStart(2, "0")}</div>
+    list.style.setProperty("--count", String(Math.max(1, ordered.length)));
+    list.innerHTML = ordered.map((t, i) => {
+      const rank = i + 1;
+      return `
+        <div class="sb-row ${rank === 1 ? "is-leader" : ""}" style="--team:${LH.esc(t.color)}">
+          <div class="sb-rank">${String(rank).padStart(2, "0")}</div>
           <div class="sb-name">${LH.esc(t.name)}</div>
           <div class="sb-credits">
             <div class="sb-credits-label">Credits left</div>
             <div class="sb-credits-num">${LH.money(t.cash)}<span class="sb-credits-unit">${LH.esc(currency)}</span></div>
           </div>
-        </div>`).join("");
+        </div>`;
+    }).join("");
   }
 
   function tick() {

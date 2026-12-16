@@ -100,6 +100,7 @@ window.LH = (() => {
       { id: "t-05", name: "Team Nova",  short: "NOV", color: "#7fb069", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
       { id: "t-06", name: "Team Spark", short: "SPK", color: "#f4d35e", establishment: "", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" }
     ],
+    scoreboardOrder: ["t-01", "t-02", "t-03", "t-04", "t-05", "t-06"],
     rounds: [
       { id:"r1", number:1, type:"buy",   title:"Buy Round",   kicker:"The opening bid",  description:"Buy resources through bidding, within the team budget and purchase limit.", minutes:10, status:"upcoming",
         situations:[
@@ -249,6 +250,14 @@ window.LH = (() => {
       return team;
     });
     const teamIds = new Set(s.teams.map((t) => t.id));
+    const orderSeen = new Set();
+    const boardOrder = [];
+    (Array.isArray(s.scoreboardOrder) ? s.scoreboardOrder : []).forEach((id) => {
+      const tid = str(id).trim();
+      if (teamIds.has(tid) && !orderSeen.has(tid)) { orderSeen.add(tid); boardOrder.push(tid); }
+    });
+    s.teams.forEach((t) => { if (!orderSeen.has(t.id)) { orderSeen.add(t.id); boardOrder.push(t.id); } });
+    s.scoreboardOrder = boardOrder;
     const resSource = Array.isArray(s.resources) && s.resources.length ? s.resources : clone(seed.resources);
     s.resources = resSource.map((r, i) => {
       const res = { ...seed.resources[i] || {}, ...(r || {}) };
@@ -394,6 +403,17 @@ window.LH = (() => {
       .sort((a, b) => b.total - a.total || b.establishmentAsset - a.establishmentAsset || b.cash - a.cash || a.name.localeCompare(b.name))
       .map((t, i) => ({ ...t, rank: i + 1 }));
   }
+  function scoreboardTeams(state) {
+    const seen = new Set();
+    const teams = [];
+    const order = Array.isArray(state.scoreboardOrder) ? state.scoreboardOrder : [];
+    order.forEach((id) => {
+      const t = teamById(state, id);
+      if (t && !seen.has(t.id)) { seen.add(t.id); teams.push(t); }
+    });
+    state.teams.forEach((t) => { if (!seen.has(t.id)) { seen.add(t.id); teams.push(t); } });
+    return teams;
+  }
   function movement(team, rank) {
     const prev = Number(team.prevRank);
     if (!Number.isFinite(prev) || prev <= 0 || prev === rank) return { dir: "same", label: "—", delta: 0 };
@@ -530,7 +550,7 @@ window.LH = (() => {
     clone, str, num, int, esc, uid, pad2, nowIso, money, initials,
     seed, normalize, load, save, reset, saveStart, loadStart, clearStart,
     resourceById, teamById, roundById, currentRound,
-    teamResourceValue, teamScoreParts, teamTotal, rankedTeams, movement,
+    teamResourceValue, teamScoreParts, teamTotal, rankedTeams, scoreboardTeams, movement,
     fmtPts, effectLabel, boxLabel, boxOutcomeType, boxOutcomeLabel, applyImpact, applyBox, ownerOfResource,
     canBuy, doBuy, canSell, doSell, canSwap, doSwap,
     applySituation, revealBox, allBoxesRevealed, snapshotRanks,
