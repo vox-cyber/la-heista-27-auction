@@ -107,8 +107,8 @@ standings update automatically.
 
 Every team starts with a score of **1,000**:
 
-- 1,000 cash and one establishment worth 1,000 (the baseline).
-- Score = cash left + resource values + asset change (current asset value − 1,000).
+- 1,000 cash and asset value 0.
+- Score = cash left + resource values + asset value.
 - Paying the listed price for a resource moves value from cash into resources, so the total stays 1,000.
 
 ## Deploy

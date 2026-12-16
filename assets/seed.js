@@ -64,14 +64,14 @@ window.LH = (() => {
         "All changes must be calculated and recorded in the score sheet.",
         "The updated asset value will be used for the next round.",
         "In the Mystery Box Round, each team will receive one different mystery box.",
-        "Final score = cash left + resource values + asset change (current asset value minus its 1,000 starting value)."
+        "Final score = cash left + resource values + asset value."
       ],
       scheduleHeading: "Round schedule",
       scheduleTimerLabel: "Timer"
     },
     settings: {
       startingBudget: 1000,
-      startingAsset: 1000,
+      startingAsset: 0,
       maxResources: 4,
       scoreFormula: "asset_plus_cash",
       finalMinutes: 5,
@@ -93,12 +93,12 @@ window.LH = (() => {
       { id: "res-med-assist", name: "Medical Assistance", price: 90, stock: 1, sold: 0 }
     ],
     teams: [
-      { id: "t-01", name: "Team Ace",   short: "ACE", color: "#6fa8dc", establishment: "Hotel & Restaurant", establishmentAsset: 1000, cash: 1000, resources: [], prevRank: 1, note: "" },
-      { id: "t-02", name: "Team Blaze", short: "BLZ", color: "#e0a458", establishment: "Air Force",           establishmentAsset: 1000, cash: 1000, resources: [], prevRank: 2, note: "" },
-      { id: "t-03", name: "Team Storm", short: "STM", color: "#9db4c0", establishment: "Open Lot",            establishmentAsset: 1000, cash: 1000, resources: [], prevRank: 3, note: "Assign establishment before Round 1" },
-      { id: "t-04", name: "Team Alpha", short: "ALP", color: "#e2606b", establishment: "Hospital",            establishmentAsset: 1000, cash: 1000, resources: [], prevRank: 4, note: "" },
-      { id: "t-05", name: "Team Nova",  short: "NOV", color: "#7fb069", establishment: "Police Station",      establishmentAsset: 1000, cash: 1000, resources: [], prevRank: 5, note: "" },
-      { id: "t-06", name: "Team Spark", short: "SPK", color: "#f4d35e", establishment: "Garage",              establishmentAsset: 1000, cash: 1000, resources: [], prevRank: 6, note: "" }
+      { id: "t-01", name: "Team Ace",   short: "ACE", color: "#6fa8dc", establishment: "Hotel & Restaurant", establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-02", name: "Team Blaze", short: "BLZ", color: "#e0a458", establishment: "Air Force",           establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-03", name: "Team Storm", short: "STM", color: "#9db4c0", establishment: "Open Lot",            establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "Assign establishment before Round 1" },
+      { id: "t-04", name: "Team Alpha", short: "ALP", color: "#e2606b", establishment: "Hospital",            establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-05", name: "Team Nova",  short: "NOV", color: "#7fb069", establishment: "Police Station",      establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" },
+      { id: "t-06", name: "Team Spark", short: "SPK", color: "#f4d35e", establishment: "Garage",              establishmentAsset: 0, cash: 1000, resources: [], prevRank: 0, note: "" }
     ],
     rounds: [
       { id:"r1", number:1, type:"buy",   title:"Buy Round",   kicker:"The opening bid",  description:"Buy resources through bidding, within the team budget and purchase limit.", minutes:10, status:"upcoming",
@@ -223,7 +223,7 @@ window.LH = (() => {
     }
     s.settings = { ...seed.settings, ...(s.settings || {}) };
     s.settings.startingBudget = Math.max(0, int(s.settings.startingBudget, 1000));
-    s.settings.startingAsset = Math.max(0, int(s.settings.startingAsset, 1000));
+    s.settings.startingAsset = Math.max(0, int(s.settings.startingAsset, 0));
     s.settings.maxResources = Math.max(1, int(s.settings.maxResources, 4));
     s.settings.finalMinutes = Math.max(1, int(s.settings.finalMinutes, 5));
     s.settings.fontScale = Math.min(1.4, Math.max(0.8, num(s.settings.fontScale, 1)));
@@ -375,9 +375,9 @@ window.LH = (() => {
   function roundById(state, id) { return state.rounds.find((r) => r.id === id) || null; }
   function currentRound(state) { return roundById(state, state.phase.roundId) || state.rounds[0]; }
   function teamResourceValue(state, team) { return (team.resources || []).reduce((sum, rid) => { const res = resourceById(state, rid); return sum + (res ? res.price : 0); }, 0); }
-  /* Every team starts with a score of 1,000. The establishment's starting value (1,000) is
-     the zero point for asset changes; cash left is the starting score. Paying the listed
-     price for a resource moves cash into resource value, so the total stays 1,000. */
+  /* Every team starts with a score of 1,000: 1,000 cash and asset value 0. The score is
+     cash left + resource values + asset value. Paying the listed price for a resource
+     moves cash into resource value, so the total stays 1,000. */
   const SCORE_BASE_CASH = seed.settings.startingBudget;
   const SCORE_BASE_ASSET = seed.settings.startingAsset;
   function teamScoreParts(state, team) {

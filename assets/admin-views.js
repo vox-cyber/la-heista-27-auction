@@ -509,7 +509,7 @@ window.LHAdminViews = (() => {
     const s = state.settings;
     return `${sectionOpen(8, "scoring", "Scoring", "The rules for working out scores and a few projector choices.")}
       <div class="card">
-        <p class="field-help" style="margin:0 0 14px;">Every team starts with a score of <strong>1,000 points</strong>: 1,000 cash, plus one establishment worth 1,000. The score is cash left + resource values + asset change (asset value minus its 1,000 starting value). Paying the listed price for a resource keeps the score at 1,000.</p>
+        <p class="field-help" style="margin:0 0 14px;">Every team starts with a score of <strong>1,000 points</strong>: 1,000 cash and asset value 0. The score is cash left + resource values + asset value. Paying the listed price for a resource keeps the score at 1,000.</p>
         <div class="edit-grid three">
           <label class="field">
             <span class="field-label">Most resources per team</span>
